@@ -29,7 +29,7 @@ android {
     // upgrade. Debug keys are not secret; never ship with this.
     signingConfigs {
         getByName("debug") {
-            storeFile = file("../app/debug.keystore")
+            storeFile = file("../signing/debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
