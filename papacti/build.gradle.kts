@@ -11,7 +11,7 @@ android {
     namespace = "dev.zakyymuh.timebox"
 
     // 37 is not optional: androidx requires libraries depending on it to compile
-    // against 37 or later, enforced by :app:checkDebugAarMetadata.
+    // against 37 or later, enforced by :papacti:checkDebugAarMetadata.
     compileSdk = 37
 
     defaultConfig {
@@ -30,7 +30,7 @@ android {
     // uninstall deletes the user's lists. Debug keys are not secret; never ship with this.
     signingConfigs {
         getByName("debug") {
-            storeFile = file("debug.keystore")
+            storeFile = file("../signing/debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
@@ -92,7 +92,7 @@ dependencies {
     testImplementation(libs.room.testing)
 }
 
-// CI is the only place :app tests run, so print each test's outcome into the log.
+// CI is the only place :papacti tests run, so print each test's outcome into the log.
 tasks.withType<Test>().configureEach {
     testLogging {
         events("passed", "failed", "skipped")

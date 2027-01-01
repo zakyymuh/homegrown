@@ -4,10 +4,10 @@ This repo builds four Android apps:
 
 | App | Module | Package | What it does |
 |---|---|---|---|
-| **papacti** | `:app` | `dev.zakyymuh.timebox` | Plant schedule, calendar, encyclopedia, collection and wishlist, soil air-space tests, and the 18:00 watering reminder |
+| **papacti** | `:papacti` | `dev.zakyymuh.timebox` | Plant schedule, calendar, encyclopedia, collection and wishlist, soil air-space tests, and the 18:00 watering reminder |
 | **Daily** (Habits) | `:habits` | `dev.zakyymuh.habits` | Today's list, the home-screen widget, and the 06:30 morning reminder |
 | **Motor** | `:motor` | `dev.zakyymuh.motor` | Your vehicles and their service logs, the dates your SIM and STNK run out, and the 09:00 expiry reminder |
-| **CUT** | `:cut` | `dev.zakyymuh.cut` | Video editor for Instagram Stories: join, trim and split clips, export 1080×1920. Plan and progress in [cut.md](cut.md) |
+| **CUT** | `:cut` | `dev.zakyymuh.cut` | Video editor for Instagram Stories: join, trim and split clips, export 1080×1920. Plan and progress in [cut.md](cut/cut.md) |
 
 There is no Android SDK on the machine this was written on, and the connection there
 runs at roughly 150 KB/s. So the APKs are built in CI and downloaded, rather than built
@@ -19,8 +19,8 @@ locally* at the bottom.
 | Module | What it is | Needs an Android SDK? |
 |---|---|---|
 | `:core` | Every decision the apps make: plant schedules, list rules, service-log sums, alarm timing, widget state. Pure Kotlin. | **no** |
-| `:ui` | The Android library all three apps share: the Fresh theme, the Inter font, cards, fields, navigation guards and the daily alarm. | yes |
-| `:app` | papacti, the plant app. | yes |
+| `:ui` | The Android library all four apps share: the Fresh theme, the Inter font, cards, fields, navigation guards and the daily alarm. | yes |
+| `:papacti` | papacti, the plant app. | yes |
 | `:habits` | The daily-list app. | yes |
 | `:motor` | The service-log app. | yes |
 | `:cut` | CUT, the video editor. | yes |
@@ -49,7 +49,7 @@ So on a machine with no SDK you can still run the part that matters most:
 4. Unzip them and move the `.apk` files to your phone however you like (USB, Drive, or anything else).
 5. On the phone, tap each APK and allow installing from that source when asked.
 
-All three are signed with the same committed debug key (`app/debug.keystore`), and CI
+All four are signed with the same committed debug key (`signing/debug.keystore`), and CI
 fails if they ever differ. That's what lets each new build install over the last one.
 A different key would force an uninstall, and an uninstall deletes that app's data.
 
@@ -81,9 +81,9 @@ Before the split, one app held all three features. The order matters:
 With an SDK installed, nothing special is needed:
 
 ```bash
-./gradlew :core:test :app:testDebugUnitTest :habits:testDebugUnitTest :motor:testDebugUnitTest
-./gradlew :app:assembleDebug :habits:assembleDebug :motor:assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew :core:test :papacti:testDebugUnitTest :habits:testDebugUnitTest :motor:testDebugUnitTest
+./gradlew :papacti:assembleDebug :habits:assembleDebug :motor:assembleDebug
+adb install -r papacti/build/outputs/apk/debug/papacti-debug.apk
 adb install -r habits/build/outputs/apk/debug/habits-debug.apk
 adb install -r motor/build/outputs/apk/debug/motor-debug.apk
 ```

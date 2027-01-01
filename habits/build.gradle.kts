@@ -11,7 +11,7 @@ android {
     namespace = "dev.zakyymuh.habits"
 
     // 37 is not optional: androidx requires libraries depending on it to compile
-    // against 37 or later, enforced by :app:checkDebugAarMetadata.
+    // against 37 or later, enforced by :papacti:checkDebugAarMetadata.
     compileSdk = 37
 
     defaultConfig {
@@ -30,7 +30,7 @@ android {
     // uninstall deletes the user's lists. Debug keys are not secret; never ship with this.
     signingConfigs {
         getByName("debug") {
-            storeFile = file("../app/debug.keystore")
+            storeFile = file("../signing/debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"

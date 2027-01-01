@@ -2,7 +2,7 @@
 
 CUT (`:cut`, `dev.zakyymuh.cut`) is a personal Android video editor for Instagram Stories and Reels. It's the fourth app in this repo, after papacti, Daily and Motor, and it uses the same CI, the same signing key and the same `adb install -r` flow (see [BUILDING.md](BUILDING.md)).
 
-**How to work on it:** one batch per session. Each batch is one branch → PR → merge → install on the phone. Start a fresh session for each batch with *"continue CUT, batch N (docs/cut.md)"*, so the context stays small. When a batch ships, tick it below and note anything the next batch needs to know.
+**How to work on it:** one batch per session. Each batch is one branch → PR → merge → install on the phone. Start a fresh session for each batch with *"continue CUT, batch N (docs/cut/cut.md)"*, so the context stays small. When a batch ships, tick it below and note anything the next batch needs to know.
 
 ## What was agreed (grilling, 2026-12-14)
 

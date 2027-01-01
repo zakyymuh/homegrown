@@ -30,33 +30,33 @@ jobs:
       # The runner has the Android SDK at $ANDROID_HOME, which is also what
       # settings.gradle.kts keys the Android modules off.
       - name: Test the apps
-        if: hashFiles('app/build.gradle.kts') != ''
-        run: ./gradlew :app:testDebugUnitTest :habits:testDebugUnitTest :motor:testDebugUnitTest :cut:testDebugUnitTest
+        if: hashFiles('papacti/build.gradle.kts') != ''
+        run: ./gradlew :papacti:testDebugUnitTest :habits:testDebugUnitTest :motor:testDebugUnitTest :cut:testDebugUnitTest
 
       # CUT is built as release: its video preview needs the speed (see cut/build.gradle.kts).
       - name: Build the APKs
-        if: hashFiles('app/build.gradle.kts') != ''
-        run: ./gradlew :app:assembleDebug :habits:assembleDebug :motor:assembleDebug :cut:assembleRelease
+        if: hashFiles('papacti/build.gradle.kts') != ''
+        run: ./gradlew :papacti:assembleDebug :habits:assembleDebug :motor:assembleDebug :cut:assembleRelease
 
-      # Every app is signed with the committed app/debug.keystore, so each later build
+      # Every app is signed with the committed signing/debug.keystore, so each later build
       # installs over the last one. A different key would force an uninstall, which
       # deletes that app's data. Fail here rather than on the phone.
-      - name: Check all three APKs share one signing key
-        if: hashFiles('app/build.gradle.kts') != ''
+      - name: Check all four APKs share one signing key
+        if: hashFiles('papacti/build.gradle.kts') != ''
         run: |
           signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
-          for module in app habits motor cut; do
+          for module in papacti habits motor cut; do
             "$signer" verify --print-certs "$module"/build/outputs/apk/*/*.apk | grep 'SHA-256 digest'
           done | sort -u > digests.txt
           cat digests.txt
           test "$(wc -l < digests.txt)" -eq 1
 
       - name: Upload papacti (plants) APK
-        if: hashFiles('app/build.gradle.kts') != ''
+        if: hashFiles('papacti/build.gradle.kts') != ''
         uses: actions/upload-artifact@v4
         with:
           name: plants-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: papacti/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
       - name: Upload Habits APK
@@ -91,7 +91,7 @@ jobs:
           name: test-reports
           path: |
             core/build/reports/tests/
-            app/build/reports/tests/
+            papacti/build/reports/tests/
             habits/build/reports/tests/
             motor/build/reports/tests/
             cut/build/reports/tests/
