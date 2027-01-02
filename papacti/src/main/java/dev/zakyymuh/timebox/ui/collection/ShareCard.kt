@@ -1,5 +1,6 @@
 package dev.zakyymuh.timebox.ui.collection
 
+import dev.zakyymuh.timebox.core.collection.PriceParts
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -26,7 +27,6 @@ import androidx.core.content.FileProvider
 import dev.zakyymuh.timebox.ServiceLocator
 import dev.zakyymuh.timebox.core.collection.ShareLabel
 import dev.zakyymuh.timebox.core.collection.Story
-import dev.zakyymuh.timebox.core.motor.Money
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -188,9 +188,24 @@ object ShareCard {
             y += layout.height - 8f
         }
         if (price != null) {
-            val bold = text(46f, ROSE, bold = true).apply { textAlign = Paint.Align.LEFT }
-            y += 66f
-            canvas.drawText(Money.rupiah(price), MARGIN, y, bold)
+            y += 96f
+            drawPrice(canvas, price, MARGIN, y, room)
+        }
+    }
+
+    /** "Rp 39.000" on one baseline with only the 39 big, shrunk if it would run past [room]. */
+    private fun drawPrice(canvas: Canvas, price: Long, left: Float, baseline: Float, room: Float) {
+        val parts = PriceParts.of(price)
+        val small = text(40f, ROSE, bold = true).apply { textAlign = Paint.Align.LEFT }
+        val big = text(100f, ROSE, bold = true).apply { textAlign = Paint.Align.LEFT }
+        val pieces = listOf("Rp " to small, parts.big to big, parts.small to small)
+        val fit = (room / pieces.sumOf { (words, paint) -> paint.measureText(words).toDouble() }.toFloat()).coerceAtMost(1f)
+        small.textSize *= fit
+        big.textSize *= fit
+        var x = left
+        pieces.forEach { (words, paint) ->
+            canvas.drawText(words, x, baseline, paint)
+            x += paint.measureText(words)
         }
     }
 

@@ -1,5 +1,12 @@
 package dev.zakyymuh.timebox.ui.sales
 
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.graphics.Color
+import dev.zakyymuh.timebox.core.collection.PriceTyping
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,18 +39,40 @@ import dev.zakyymuh.timebox.ui.theme.Fresh
 import dev.zakyymuh.timebox.ui.theme.Label
 import dev.zakyymuh.timebox.ui.theme.Small
 
-/** Rupiah, digits only, at most nine of them. */
+/** Rupiah, typed in thousands: 39 shows 39.000. See [PriceTyping]. */
 @Composable
 internal fun RupiahField(value: Long?, hint: String, modifier: Modifier = Modifier, onChange: (Long?) -> Unit) {
+    // Typing only makes whole thousands, so any other price was loaded: it stays exact from then on.
+    var exact by remember { mutableStateOf(false) }
+    if (PriceTyping.of(value).exact) exact = true
+    val typing = PriceTyping(exact)
+    val added = Fresh.InkSoft
     TextField(
-        value = value?.toString() ?: "",
-        onValueChange = { text -> onChange(text.filter(Char::isDigit).take(9).toLongOrNull()) },
+        value = typing.typed(value),
+        onValueChange = { text -> onChange(typing.price(text)) },
+        visualTransformation = { text -> priceShown(typing, text.text, added) },
         placeholder = { Text(hint, color = Fresh.InkSoft, style = Small) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         shape = RoundedCornerShape(20.dp),
         colors = softFieldColors(),
         modifier = modifier,
+    )
+}
+
+/** The [typed] digits with their dots and, in the [added] colour, the zeros filled in for you. */
+private fun priceShown(typing: PriceTyping, typed: String, added: Color): TransformedText {
+    val shown = typing.shown(typed)
+    val own = if (typing.exact) shown.length else typing.toShown(typed, typed.length)
+    return TransformedText(
+        buildAnnotatedString {
+            append(shown.take(own))
+            withStyle(SpanStyle(color = added)) { append(shown.drop(own)) }
+        },
+        object : OffsetMapping {
+            override fun originalToTransformed(offset: Int) = typing.toShown(typed, offset)
+            override fun transformedToOriginal(offset: Int) = typing.toTyped(typed, offset)
+        },
     )
 }
 
@@ -64,7 +93,7 @@ fun AskingPriceDialog(
         text = {
             Column {
                 Text(if (required) "Price" else "Price, or empty for none", style = Label, color = Fresh.InkSoft, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
-                RupiahField(price, "Rp, e.g. 150000", Modifier.fillMaxWidth()) { price = it }
+                RupiahField(price, "Type 150 for 150.000", Modifier.fillMaxWidth()) { price = it }
             }
         },
         confirmButton = {
@@ -97,7 +126,7 @@ fun SoldDialog(name: String, asking: Long?, onSold: (negotiated: Long?) -> Unit,
                 )
                 Spacer(Modifier.height(14.dp))
                 Text("Negotiated price (optional)", style = Label, color = Fresh.InkSoft, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
-                RupiahField(negotiated, asking?.let { Money.rupiah(it) } ?: "Rp, e.g. 150000", Modifier.fillMaxWidth()) { negotiated = it }
+                RupiahField(negotiated, asking?.let { Money.rupiah(it) } ?: "Type 150 for 150.000", Modifier.fillMaxWidth()) { negotiated = it }
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Leave it empty if they paid that price. Sold today.",
@@ -136,7 +165,7 @@ fun RecordSaleSheet(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Sold for", style = Label, color = Fresh.InkSoft, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
-                RupiahField(shown.price, "Rp, e.g. 150000", Modifier.fillMaxWidth()) { form = form.copy(price = it) }
+                RupiahField(shown.price, "Type 150 for 150.000", Modifier.fillMaxWidth()) { form = form.copy(price = it) }
                 Spacer(Modifier.height(12.dp))
                 DateField("Sold on", form.soldOn) { form = form.copy(soldOn = it) }
                 Spacer(Modifier.height(12.dp))

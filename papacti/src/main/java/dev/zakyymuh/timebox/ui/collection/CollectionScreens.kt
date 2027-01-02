@@ -1,5 +1,6 @@
 package dev.zakyymuh.timebox.ui.collection
 
+import dev.zakyymuh.timebox.ui.sales.RupiahField
 import dev.zakyymuh.timebox.ui.sales.rememberNow
 import dev.zakyymuh.timebox.ui.sales.SaleTypeSheet
 import dev.zakyymuh.timebox.ui.sales.SaleMenuItem
@@ -46,8 +47,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -1406,32 +1405,18 @@ private fun FullName(full: String) {
 }
 
 /**
- * The price you last saw a wish for: one price, or a range (fill both). Digits only; shown
- * back formatted underneath so a missing zero is easy to spot.
+ * The price you last saw a wish for: one price, or a range (fill both). Typed in
+ * thousands, and shown back underneath.
  */
 @Composable
 private fun PriceFields(form: DexForm, onChange: (DexForm) -> Unit) {
     Text("Price seen (optional)", style = Label, color = Fresh.InkSoft, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        PriceField(form.priceLow, "Rp, e.g. 150000", Modifier.weight(1f)) { onChange(form.copy(priceLow = it)) }
+        RupiahField(form.priceLow, "150 for 150.000", Modifier.weight(1f)) { onChange(form.copy(priceLow = it)) }
         Text("–", style = MaterialTheme.typography.titleMedium, color = Fresh.InkSoft)
-        PriceField(form.priceHigh, "up to (optional)", Modifier.weight(1f)) { onChange(form.copy(priceHigh = it)) }
+        RupiahField(form.priceHigh, "up to (optional)", Modifier.weight(1f)) { onChange(form.copy(priceHigh = it)) }
     }
     Dex.price(form.priceLow, form.priceHigh)?.let {
         Text(it, style = Small, color = Fresh.GreenDeep, modifier = Modifier.padding(start = 4.dp, top = 6.dp))
     }
-}
-
-@Composable
-private fun PriceField(value: Long?, hint: String, modifier: Modifier, onChange: (Long?) -> Unit) {
-    TextField(
-        value = value?.toString() ?: "",
-        onValueChange = { text -> onChange(text.filter(Char::isDigit).take(9).toLongOrNull()) },
-        placeholder = { Text(hint, color = Fresh.InkSoft, style = Small) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        shape = RoundedCornerShape(20.dp),
-        colors = softFieldColors(),
-        modifier = modifier,
-    )
 }
