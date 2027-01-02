@@ -5,7 +5,8 @@ import android.content.Intent
 
 /** Every screen's route, and how notifications ask for one. */
 object Destinations {
-    const val DASHBOARD = "dashboard"
+    /** The pages at the bottom of the stack: Sale, Collection and Menu. */
+    const val PAGES = "pages"
     const val PLANTS = "plants"
     const val CALENDAR = "plants/calendar"
     const val EDIT = "plants/edit/{id}"
@@ -19,6 +20,8 @@ object Destinations {
     const val HISTORY = "history"
     const val DEX = "collection/{id}"
     const val DEX_EDIT = "collection/edit/{id}/{owned}"
+    /** Adds a plant ([register] with owned) or a wish, from Collection's +. */
+    const val REGISTER = "register/{owned}"
     const val BREEDING = "breeding"
     const val SALES = "sales"
     const val BREEDING_NEW = "breeding/new"
@@ -39,6 +42,9 @@ object Destinations {
     /** Route to add ([id] 0; [owned] picks collection or wishlist) or edit an entry. */
     fun dexEdit(id: Long, owned: Boolean): String = "collection/edit/$id/$owned"
 
+    /** Route to register something new; [owned] picks plant or wish to start with. */
+    fun register(owned: Boolean): String = "register/$owned"
+
     /** Route to one species in the dictionary. */
     fun species(key: String): String = "dictionary/" + android.net.Uri.encode(key)
 
@@ -51,8 +57,8 @@ object Destinations {
     const val EXTRA = "destination"
 
     /**
-     * Opens the app on [destination] with the dashboard underneath, so Back always lands
-     * on the dashboard. NEW_TASK | CLEAR_TASK makes onCreate run every time, which is
+     * Opens the app on [destination] with the pages underneath, so Back always lands
+     * on Sale. NEW_TASK | CLEAR_TASK makes onCreate run every time, which is
      * where the destination is read.
      */
     fun intent(context: Context, destination: String): Intent =
@@ -60,7 +66,7 @@ object Destinations {
             .putExtra(EXTRA, destination)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
 
-    /** The screen an intent asks for, or null to stay on the dashboard. */
+    /** The screen an intent asks for, or null to stay on the pages. */
     fun from(intent: Intent?): String? =
         intent?.getStringExtra(EXTRA)?.takeIf { it == PLANTS || it == SOIL }
 }

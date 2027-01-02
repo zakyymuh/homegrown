@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.Grass
 import androidx.compose.material.icons.rounded.HeartBroken
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material.icons.rounded.LocalFlorist
 import androidx.compose.material.icons.rounded.LockOpen
@@ -53,14 +52,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.zakyymuh.timebox.core.feed.PostKind
 import dev.zakyymuh.timebox.core.location.Location
 import dev.zakyymuh.timebox.ui.common.RoundButton
 import dev.zakyymuh.timebox.ui.theme.Fresh
 
 /**
- * papacti's one icon set: Material Symbols, rounded, so nothing is an emoji standing in for
- * an icon. Named for what they mean here, not for what they draw.
+ * papacti's small one-colour icons: Material Symbols, rounded, for controls and for anything
+ * tinted. The pages, the menu and sale types use the colourful 8-bit [PixelGlyph]s. Named for what they mean here, not for what they draw.
  */
 object Glyphs {
     val Back = Icons.AutoMirrored.Rounded.ArrowBack
@@ -91,7 +89,6 @@ object Glyphs {
     val Gallery = Icons.Rounded.PhotoLibrary
     val Unlock = Icons.Rounded.LockOpen
     val Sort = Icons.Rounded.SwapVert
-    val Fact = Icons.Rounded.Lightbulb
     val Note = Icons.Rounded.EditNote
     val Search = Icons.Rounded.Search
     val Test = Icons.Rounded.Science
@@ -114,16 +111,6 @@ val Location.vector: ImageVector
     get() = when (this) {
         Location.INDOOR -> Glyphs.Indoor
         Location.FARM -> Glyphs.Farm
-    }
-
-/** Each kind of home-feed post, by its icon. */
-val PostKind.vector: ImageVector
-    get() = when (this) {
-        PostKind.NEW -> Glyphs.Plant
-        PostKind.FOR_SALE -> Glyphs.Sale
-        PostKind.SOLD -> Glyphs.Sold
-        PostKind.MOVED -> Glyphs.Move
-        PostKind.DIED -> Glyphs.Died
     }
 
 /** One icon, [size] square; decorative unless it has a [description]. */

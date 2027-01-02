@@ -3,6 +3,7 @@ package dev.zakyymuh.timebox.ui.collection
 import dev.zakyymuh.timebox.ui.icons.Glyph
 import dev.zakyymuh.timebox.ui.icons.Glyphs
 import dev.zakyymuh.timebox.ui.icons.IconButtonRound
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import dev.zakyymuh.timebox.ui.icons.vector
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -86,6 +87,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontStyle
+import dev.zakyymuh.timebox.core.icons.PixelIcon
 import dev.zakyymuh.timebox.core.location.Location
 import dev.zakyymuh.timebox.core.location.Moves
 import dev.zakyymuh.timebox.ui.location.LocationIcon
@@ -130,6 +132,8 @@ fun CollectionScreen(
     viewModel: CollectionViewModel,
     onBack: (() -> Unit)?,
     onOpen: (Long) -> Unit,
+    /** The +: a new plant, or a new wish from the wishlist. */
+    onRegister: (owned: Boolean) -> Unit,
     onDictionary: () -> Unit,
     /** Told when picking plants starts and stops, so the page bar can step aside. */
     onSelecting: (Boolean) -> Unit = {},
@@ -184,7 +188,6 @@ fun CollectionScreen(
         )
     }
 
-    // New plants and wishes are registered on the page left of Home.
     Scaffold(containerColor = Fresh.Page) { insets ->
         Column(Modifier.padding(insets).fillMaxSize()) {
             Column(Modifier.padding(horizontal = 20.dp)) {
@@ -192,7 +195,13 @@ fun CollectionScreen(
                     SelectionBar(picked.size, onClose = { picked = emptyList() }, onMove = { moving = true })
                 } else {
                     TopBar(title = "My plants", onBack = onBack) {
-                        IconButtonRound(Glyphs.Dictionary, onClick = onDictionary, size = 40.dp, description = "Dictionary")
+                        RoundButton(onClick = { onRegister(!wishlist) }, size = 40.dp, description = if (wishlist) "Add a wish" else "Register a plant") {
+                            PixelGlyph(PixelIcon.ADD, size = 24.dp)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        RoundButton(onClick = onDictionary, size = 40.dp, description = "Dictionary") {
+                            PixelGlyph(PixelIcon.DICTIONARY, size = 24.dp)
+                        }
                         Spacer(Modifier.width(8.dp))
                         if (all != null) {
                             // Price is only kept for wishes, so the collection sorts by date or name.
@@ -298,7 +307,7 @@ private fun DexGrid(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "Swipe right from Home to register one.",
+                if (wishlist) "Tap + to add one." else "Tap + to register one.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Fresh.InkSoft.copy(alpha = 0.6f),
             )
@@ -912,13 +921,11 @@ fun DexEditScreen(
     onDone: () -> Unit,
     onDeleted: () -> Unit,
     /**
-     * The Register page: a Collection | Wish switch, [onSaved] after Save (with whether it was
+     * Registering: a Collection | Wish switch, [onSaved] after Save (with whether it was
      * a plant of your own) and [onDone] for ✕, which drops what was started.
      */
     register: Boolean = false,
     onSaved: ((owned: Boolean) -> Unit)? = null,
-    /** False while the Register page is off screen: it asks for nothing then. */
-    active: Boolean = true,
 ) {
     val form by viewModel.form.collectAsStateWithLifecycle()
     val owned by viewModel.owned.collectAsStateWithLifecycle()
@@ -944,7 +951,6 @@ fun DexEditScreen(
     if (photoFirst && onPhotoStep) {
         PhotoStep(
             title = if (owned) "New plant" else "New wish",
-            active = active,
             kindSwitch = if (register) { { KindSwitch(owned, viewModel::setOwned) } } else null,
             chosen = chosen,
             onChoose = { chosen = it },

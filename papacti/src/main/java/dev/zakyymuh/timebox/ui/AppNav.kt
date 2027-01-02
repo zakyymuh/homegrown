@@ -5,8 +5,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import dev.zakyymuh.timebox.ui.pages.HomePages
 import dev.zakyymuh.timebox.ui.pages.Page
@@ -34,7 +32,7 @@ import dev.zakyymuh.timebox.ui.collection.DexDetailScreen
 import dev.zakyymuh.timebox.ui.collection.DexDetailViewModel
 import dev.zakyymuh.timebox.ui.collection.DexEditScreen
 import dev.zakyymuh.timebox.ui.collection.DexEditViewModel
-import dev.zakyymuh.timebox.ui.dashboard.DashboardScreen
+import dev.zakyymuh.timebox.ui.menu.MenuScreen
 import dev.zakyymuh.timebox.ui.sales.SalesScreen
 import dev.zakyymuh.timebox.ui.sales.SalesViewModel
 import dev.zakyymuh.timebox.ui.breeding.BreedingDetailScreen
@@ -50,7 +48,7 @@ import dev.zakyymuh.timebox.ui.soil.SoilHistoryScreen
 import dev.zakyymuh.timebox.ui.soil.SoilHistoryViewModel
 import dev.zakyymuh.timebox.ui.soil.SoilStatusViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.zakyymuh.timebox.ui.dashboard.DashboardViewModel
+import dev.zakyymuh.timebox.ui.menu.MenuViewModel
 import dev.zakyymuh.timebox.ui.history.HistoryScreen
 import dev.zakyymuh.timebox.ui.history.HistoryViewModel
 import dev.zakyymuh.timebox.ui.dictionary.DictionaryScreen
@@ -66,15 +64,15 @@ import dev.zakyymuh.timebox.ui.plants.PlantsScreen
 import dev.zakyymuh.timebox.ui.plants.PlantsViewModel
 
 /**
- * The app's screens. Always starts on the four pages (Register, Home, Collection, Sale),
- * on Home; when a notification or the widget asked for a particular screen ([start]), it
- * is opened on top once, so Back returns to Home rather than leaving the app.
+ * The app's screens. Always starts on the three pages (Sale, Collection, Menu), on
+ * Sale; when a notification or the widget asked for a particular screen ([start]), it
+ * is opened on top once, so Back returns to Sale rather than leaving the app.
  */
 @Composable
 fun AppNav(start: String?) {
     val context = LocalContext.current.applicationContext
     val nav = rememberNavController()
-    // The four pages live at the bottom of the stack; screens on top can send you to one.
+    // The three pages live at the bottom of the stack; screens on top can send you to one.
     val pages = rememberPages()
     val scope = rememberCoroutineScope()
 
@@ -83,7 +81,7 @@ fun AppNav(start: String?) {
     // each other, a slide moves the page away and reveals the one underneath.
     NavHost(
         navController = nav,
-        startDestination = Destinations.DASHBOARD,
+        startDestination = Destinations.PAGES,
         enterTransition = {
             slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(SLIDE_MS))
         },
@@ -97,81 +95,20 @@ fun AppNav(start: String?) {
             slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(SLIDE_MS))
         },
     ) {
-        composable(Destinations.DASHBOARD) { entry ->
-            val vm: DashboardViewModel = viewModel(
-                factory = viewModelFactory {
-                    initializer {
-                        DashboardViewModel(
-                            plants = ServiceLocator.plantRepository(context),
-                            dex = ServiceLocator.dexRepository(context),
-                            sales = ServiceLocator.saleRepository(context),
-                            clock = ServiceLocator.clock,
-                        )
-                    }
-                },
+        composable(Destinations.PAGES) { entry ->
+            val salesVm: SalesViewModel = viewModel(
+                factory = viewModelFactory { initializer { SalesViewModel(ServiceLocator.saleRepository(context)) } },
             )
             val collectionVm: CollectionViewModel = viewModel(
                 factory = viewModelFactory { initializer { CollectionViewModel(ServiceLocator.dexRepository(context)) } },
             )
-            val salesVm: SalesViewModel = viewModel(
-                factory = viewModelFactory { initializer { SalesViewModel(ServiceLocator.saleRepository(context)) } },
+            val menuVm: MenuViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer { MenuViewModel(ServiceLocator.plantRepository(context), ServiceLocator.clock) }
+                },
             )
-            // Each registration gets a fresh form: Save or ✕ moves on to the next round.
-            var round by rememberSaveable { mutableIntStateOf(0) }
             HomePages(
                 pages = pages,
-                register = { active ->
-                    key(round) {
-                        val registerVm: DexEditViewModel = viewModel(
-                            key = "register-$round",
-                            factory = viewModelFactory {
-                                initializer {
-                                    DexEditViewModel(ServiceLocator.dexRepository(context), ServiceLocator.photoStore(context), 0L, true)
-                                }
-                            },
-                        )
-                        DexEditScreen(
-                            viewModel = registerVm,
-                            register = true,
-                            active = active,
-                            onDone = {
-                                registerVm.discard()
-                                round++
-                                scope.launch { pages.show(Page.HOME) }
-                            },
-                            onSaved = { owned ->
-                                round++
-                                pages.collectionTab = if (owned) 0 else 1
-                                scope.launch { pages.show(Page.COLLECTION) }
-                            },
-                            onDeleted = {},
-                        )
-                    }
-                },
-                home = {
-                    DashboardScreen(
-                        viewModel = vm,
-                        onOpenSoil = { entry.ifResumed { nav.go(Destinations.SOIL) } },
-                        onOpenLight = { entry.ifResumed { nav.go(Destinations.LIGHT) } },
-                        onOpenBreeding = { entry.ifResumed { nav.go(Destinations.BREEDING) } },
-                        onOpenPlants = { entry.ifResumed { nav.go(Destinations.PLANTS) } },
-                        onOpenHistory = { entry.ifResumed { nav.go(Destinations.HISTORY) } },
-                        onOpenPlant = { id -> entry.ifResumed { nav.go(Destinations.dex(id)) } },
-                        onOpenEntry = { id -> entry.ifResumed { nav.go(Destinations.entry(id)) } },
-                        onRegister = { scope.launch { pages.show(Page.REGISTER) } },
-                    )
-                },
-                collection = {
-                    CollectionScreen(
-                        viewModel = collectionVm,
-                        onBack = null,
-                        onOpen = { id -> entry.ifResumed { nav.go(Destinations.dex(id)) } },
-                        onDictionary = { entry.ifResumed { nav.go(Destinations.ENCYCLOPEDIA) } },
-                        onSelecting = { pages.selecting = it },
-                        requestTab = pages.collectionTab,
-                        onTabShown = { pages.collectionTab = null },
-                    )
-                },
                 sale = {
                     SalesScreen(
                         viewModel = salesVm,
@@ -179,6 +116,56 @@ fun AppNav(start: String?) {
                         onOpenPlant = { id -> entry.ifResumed { nav.go(Destinations.dex(id)) } },
                     )
                 },
+                collection = {
+                    CollectionScreen(
+                        viewModel = collectionVm,
+                        onBack = null,
+                        onOpen = { id -> entry.ifResumed { nav.go(Destinations.dex(id)) } },
+                        onRegister = { owned -> entry.ifResumed { nav.go(Destinations.register(owned)) } },
+                        onDictionary = { entry.ifResumed { nav.go(Destinations.ENCYCLOPEDIA) } },
+                        onSelecting = { pages.selecting = it },
+                        requestTab = pages.collectionTab,
+                        onTabShown = { pages.collectionTab = null },
+                    )
+                },
+                menu = {
+                    MenuScreen(
+                        viewModel = menuVm,
+                        onOpenWatering = { entry.ifResumed { nav.go(Destinations.PLANTS) } },
+                        onOpenLight = { entry.ifResumed { nav.go(Destinations.LIGHT) } },
+                        onOpenSoil = { entry.ifResumed { nav.go(Destinations.SOIL) } },
+                        onOpenBreeding = { entry.ifResumed { nav.go(Destinations.BREEDING) } },
+                        onOpenHistory = { entry.ifResumed { nav.go(Destinations.HISTORY) } },
+                    )
+                },
+            )
+        }
+
+        composable(
+            route = Destinations.REGISTER,
+            arguments = listOf(navArgument("owned") { type = NavType.BoolType }),
+        ) { entry ->
+            val owned = entry.arguments?.getBoolean("owned") ?: true
+            // Leaving without Save clears this view model, which drops the photo it was holding.
+            val vm: DexEditViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        DexEditViewModel(ServiceLocator.dexRepository(context), ServiceLocator.photoStore(context), 0L, owned)
+                    }
+                },
+            )
+            DexEditScreen(
+                viewModel = vm,
+                register = true,
+                onDone = { entry.ifResumed { nav.popBackStack() } },
+                // Back on Collection, on the tab the new one went to.
+                onSaved = { kept ->
+                    entry.ifResumed {
+                        pages.collectionTab = if (kept) 0 else 1
+                        nav.popBackStack()
+                    }
+                },
+                onDeleted = {},
             )
         }
 
@@ -348,7 +335,7 @@ fun AppNav(start: String?) {
                 // it blank (it could not close itself while still coming back into view).
                 onDeleted = {
                     entry.ifResumed {
-                        nav.popBackStack(Destinations.DASHBOARD, inclusive = false)
+                        nav.popBackStack(Destinations.PAGES, inclusive = false)
                         scope.launch { pages.show(Page.COLLECTION) }
                     }
                 },

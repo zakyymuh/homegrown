@@ -1,7 +1,7 @@
 package dev.zakyymuh.timebox.ui.pages
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -46,8 +45,12 @@ import kotlinx.coroutines.launch
 /** How much room a page leaves at the bottom of its list, clear of the floating bar. */
 val PillBarClearance = 112.dp
 
-/** The four pages, left to right. The app opens on [HOME]. */
-enum class Page { REGISTER, HOME, COLLECTION, SALE }
+/** The three pages, left to right. The app opens on [SALE]. */
+enum class Page(val icon: PixelIcon, val label: String) {
+    SALE(PixelIcon.SALE, "Sale"),
+    COLLECTION(PixelIcon.COLLECTION, "Collection"),
+    MENU(PixelIcon.MENU, "Menu"),
+}
 
 /** The pages' slider, plus what other screens ask of it. */
 @Stable
@@ -63,27 +66,25 @@ class Pages internal constructor(val pager: PagerState) {
 
 @Composable
 fun rememberPages(): Pages {
-    val pager = rememberPagerState(initialPage = Page.HOME.ordinal) { Page.entries.size }
+    val pager = rememberPagerState(initialPage = Page.SALE.ordinal) { Page.entries.size }
     return remember(pager) { Pages(pager) }
 }
 
 /**
- * Register, Home, Collection and Sale side by side, like Instagram: swipe between them, or
- * tap the floating bar (Home, Collection, Sale; Register is a swipe right from Home). Back
- * on any page but Home goes Home.
+ * Sale, Collection and Menu side by side: swipe between them, or tap the floating bar. Back
+ * on any page but Sale goes to Sale.
  */
 @Composable
 fun HomePages(
     pages: Pages,
-    register: @Composable (active: Boolean) -> Unit,
-    home: @Composable () -> Unit,
-    collection: @Composable () -> Unit,
     sale: @Composable () -> Unit,
+    collection: @Composable () -> Unit,
+    menu: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val pager = pages.pager
-    BackHandler(enabled = pager.currentPage != Page.HOME.ordinal && !pages.selecting) {
-        scope.launch { pages.show(Page.HOME) }
+    BackHandler(enabled = pager.currentPage != Page.SALE.ordinal && !pages.selecting) {
+        scope.launch { pages.show(Page.SALE) }
     }
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(
@@ -93,14 +94,13 @@ fun HomePages(
             modifier = Modifier.fillMaxSize(),
         ) { page ->
             when (Page.entries[page]) {
-                Page.REGISTER -> register(pager.settledPage == Page.REGISTER.ordinal)
-                Page.HOME -> home()
-                Page.COLLECTION -> collection()
                 Page.SALE -> sale()
+                Page.COLLECTION -> collection()
+                Page.MENU -> menu()
             }
         }
         AnimatedVisibility(
-            visible = pager.currentPage != Page.REGISTER.ordinal && !pages.selecting,
+            visible = !pages.selecting,
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp),
@@ -110,7 +110,7 @@ fun HomePages(
     }
 }
 
-/** A white rounded pill with Home, Collection and Sale; the page shown sits in a soft circle. */
+/** A white rounded pill with an 8-bit icon for each page; the page shown sits in a soft circle. */
 @Composable
 private fun PillBar(current: Page, onPick: (Page) -> Unit) {
     Row(
@@ -121,24 +121,22 @@ private fun PillBar(current: Page, onPick: (Page) -> Unit) {
             .background(Fresh.Page)
             .padding(horizontal = 10.dp, vertical = 6.dp),
     ) {
-        listOf(Page.HOME to (Glyphs.Indoor to "Home"), Page.COLLECTION to (Glyphs.Plant to "Collection"), Page.SALE to (Glyphs.Sale to "Sale"))
-            .forEach { (page, look) ->
-                val (glyph, name) = look
-                val on = page == current
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .background(if (on) Fresh.Pastel else Color.Transparent)
-                        .clickable { onPick(page) }
-                        .semantics {
-                            contentDescription = name
-                            selected = on
-                        },
-                ) {
-                    Glyph(glyph, tint = if (on) Fresh.GreenDeep else Fresh.Ink, size = 24.dp, modifier = Modifier.clearAndSetSemantics {})
-                }
+        Page.entries.forEach { page ->
+            val on = page == current
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(if (on) Fresh.Pastel else Color.Transparent)
+                    .clickable { onPick(page) }
+                    .semantics {
+                        contentDescription = page.label
+                        selected = on
+                    },
+            ) {
+                PixelGlyph(page.icon, size = 32.dp)
             }
+        }
     }
 }

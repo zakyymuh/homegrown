@@ -1,5 +1,7 @@
 # papacti — next up
 
+> **First:** papacti is being rebuilt around selling, in three steps: layout, sale types and booking, images and reminders. See `docs/superpowers/specs/2027-01-02-papacti-selling-design.md`. The home dashboard is gone, so the parts of items 1, 2 and 4 to 7 that change it need a new place before they can be picked up.
+
 Pick these up once the current task is done. Each one ships on its own.
 
 ## 1. Random event check (like Daily)

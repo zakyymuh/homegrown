@@ -323,14 +323,6 @@ class DexEditViewModel(
         const val MAX_GENUS = 30
     }
 
-    /** Dropped without saving (✕ on the Register page): its photo belongs to nothing. */
-    fun discard() {
-        if (isNew && !saved) {
-            _photo.value?.let(photos::delete)
-            _photo.value = null
-        }
-    }
-
     override fun onCleared() {
         // A photo taken for a new entry that was never saved belongs to nothing.
         if (isNew && !saved) _photo.value?.let(photos::delete)

@@ -69,8 +69,6 @@ import dev.zakyymuh.timebox.ui.theme.Small
 @Composable
 fun PhotoStep(
     title: String,
-    /** False while off screen (the Register page beside Home): nothing is asked for then. */
-    active: Boolean,
     /** Floats at the bottom, over the grid: the Collection | Wish switch. */
     kindSwitch: (@Composable () -> Unit)?,
     chosen: Uri?,
@@ -87,15 +85,15 @@ fun PhotoStep(
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         allowed = gallery.allowed()
     }
-    LaunchedEffect(active) {
-        if (active && !allowed && !asked) {
+    LaunchedEffect(Unit) {
+        if (!allowed && !asked) {
             asked = true
             ask.launch(gallery.permissions)
         }
     }
     val recent by produceState(emptyList<Uri>(), allowed) { value = gallery.recent() }
     // Instagram picks the newest photo straight away.
-    LaunchedEffect(recent, active) { if (active && chosen == null) recent.firstOrNull()?.let(onChoose) }
+    LaunchedEffect(recent) { if (chosen == null) recent.firstOrNull()?.let(onChoose) }
 
     var shot by rememberSaveable { mutableStateOf<Uri?>(null) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
