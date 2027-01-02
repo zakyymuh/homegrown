@@ -9,6 +9,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Update
 import dev.zakyymuh.timebox.core.collection.Sale
+import dev.zakyymuh.timebox.core.collection.SaleEvent
 import dev.zakyymuh.timebox.core.collection.SaleKind
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -49,8 +50,27 @@ data class SaleEntity(
     )
 }
 
+/** A seasonal sale (v23). Its plants carry a copy of its name and dates. */
+@Entity(tableName = "sale_event")
+data class SaleEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val firstDay: LocalDate,
+    val lastDay: LocalDate,
+    val percent: Int,
+) {
+    fun toModel() = SaleEvent(id, name, firstDay, lastDay, percent)
+}
+
 @Dao
 interface SaleDao {
+    /** Events running or still to come on [today], the soonest first. */
+    @Query("SELECT * FROM sale_event WHERE lastDay >= :today ORDER BY firstDay, id")
+    fun eventsFlow(today: LocalDate): Flow<List<SaleEventEntity>>
+
+    @Insert
+    suspend fun insertEvent(event: SaleEventEntity): Long
+
     /** Newest first. */
     @Query("SELECT * FROM sale ORDER BY soldOn DESC, id DESC")
     fun salesFlow(): Flow<List<SaleEntity>>

@@ -1,5 +1,6 @@
 package dev.zakyymuh.timebox.ui.sales
 
+import dev.zakyymuh.timebox.data.setForSale
 import androidx.room.Room
 import dev.zakyymuh.timebox.core.collection.SaleForm
 import dev.zakyymuh.timebox.core.collection.SaleKind

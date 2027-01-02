@@ -1,5 +1,6 @@
 package dev.zakyymuh.timebox.ui.collection
 
+import dev.zakyymuh.timebox.data.setForSale
 import androidx.room.Room
 import dev.zakyymuh.timebox.core.collection.DexForm
 import dev.zakyymuh.timebox.data.DexRepository
@@ -60,7 +61,7 @@ class DexDetailSellTest {
     fun `marking for sale shows on the page`() = runBlocking {
         val id = dex.add(DexForm("Astro"), owned = true, photo = null)
         val vm = vm(id)
-        vm.setForSale(true, 150_000)
+        sales.setForSale(id, true, 150_000)
         val e = withTimeout(5_000) { vm.state.first { it.entry?.forSale == true } }.entry!!
         assertEquals(150_000L, e.askingPrice)
     }
@@ -69,7 +70,7 @@ class DexDetailSellTest {
     fun `tapping Sold on the page marks the plant sold today`() = runBlocking {
         val id = dex.add(DexForm("Astro"), owned = true, photo = null)
         val vm = vm(id)
-        vm.setForSale(true, 150_000)
+        sales.setForSale(id, true, 150_000)
         withTimeout(5_000) { vm.state.first { it.entry?.forSale == true } }
         val ok = CompletableDeferred<Boolean>()
         vm.sold(negotiated = null) { ok.complete(it) }

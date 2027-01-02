@@ -15,13 +15,21 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** What is up for sale, every sale newest first, and what they add up to. */
-data class SalesState(val totals: SalesTotals, val forSale: List<DexEntry>, val sold: List<Sale>)
+data class SalesState(
+    val totals: SalesTotals,
+    val forSale: List<DexEntry>,
+    val sold: List<Sale>,
+    /** Photos by plant, for the Sold cards. */
+    val photos: Map<Long, String> = emptyMap(),
+)
 
 /** The sales page. [state] is null until loaded, so the empty hints never flash. */
 class SalesViewModel(private val repo: SaleRepository) : ViewModel() {
-    val state: StateFlow<SalesState?> = combine(repo.forSaleFlow(), repo.salesFlow()) { forSale, sold ->
-        SalesState(Sales.totals(sold, repo.todayDate()), forSale, sold)
+    val state: StateFlow<SalesState?> = combine(repo.forSaleFlow(), repo.salesFlow(), repo.photosFlow()) { forSale, sold, photos ->
+        SalesState(Sales.totals(sold, repo.todayDate()), forSale, sold, photos)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val saleMenu = SaleMenu(repo, viewModelScope)
 
     fun edit(id: Long, form: SaleForm) {
         viewModelScope.launch { repo.edit(id, form) }

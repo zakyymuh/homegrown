@@ -47,15 +47,12 @@ internal fun RupiahField(value: Long?, hint: String, modifier: Modifier = Modifi
     )
 }
 
-/**
- * The asking price, optional: to put a plant up for sale ("Put Astro up for sale" / "Put up
- * for sale"), or to change the price of one already for sale.
- */
+/** A plant's price, the one on its card. It can be cleared unless it is [required], as for a plant on sale. */
 @Composable
 fun AskingPriceDialog(
     title: String,
     asking: Long?,
-    confirm: String,
+    required: Boolean,
     onSave: (asking: Long?) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -66,15 +63,15 @@ fun AskingPriceDialog(
         title = { Text(title) },
         text = {
             Column {
-                Text("Asking price (optional)", style = Label, color = Fresh.InkSoft, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+                Text(if (required) "Price" else "Price, or empty for none", style = Label, color = Fresh.InkSoft, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
                 RupiahField(price, "Rp, e.g. 150000", Modifier.fillMaxWidth()) { price = it }
             }
         },
         confirmButton = {
             TextButton(
                 onClick = { onSave(price) },
-                enabled = (price ?: 0) <= DexForm.MAX_PRICE,
-            ) { Text(confirm) }
+                enabled = price?.let { it in 1..DexForm.MAX_PRICE } ?: !required,
+            ) { Text("Save") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
@@ -94,7 +91,7 @@ fun SoldDialog(name: String, asking: Long?, onSold: (negotiated: Long?) -> Unit,
         text = {
             Column {
                 Text(
-                    asking?.let { "Asking price ${Money.rupiah(it)}" } ?: "No asking price",
+                    asking?.let { "Price ${Money.rupiah(it)}" } ?: "No price",
                     style = MaterialTheme.typography.bodyLarge,
                     color = Fresh.Ink,
                 )
@@ -103,7 +100,7 @@ fun SoldDialog(name: String, asking: Long?, onSold: (negotiated: Long?) -> Unit,
                 RupiahField(negotiated, asking?.let { Money.rupiah(it) } ?: "Rp, e.g. 150000", Modifier.fillMaxWidth()) { negotiated = it }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Leave it empty if they paid the asking price. Sold today.",
+                    "Leave it empty if they paid that price. Sold today.",
                     style = Small,
                     color = Fresh.InkSoft,
                     modifier = Modifier.padding(start = 4.dp),

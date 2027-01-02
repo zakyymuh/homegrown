@@ -183,11 +183,9 @@ class DexRepository(
         val row = dao.entry(id) ?: return
         if (!row.toModel().inCollection) return
         dao.update(
-            row.copy(
+            row.unlisted().copy(
                 diedOn = minOf(on, todayDate()),
                 diedNote = note.trim().take(Dex.MAX_DIED_NOTE),
-                forSale = false,
-                forSaleSince = null,
             ),
         )
     }

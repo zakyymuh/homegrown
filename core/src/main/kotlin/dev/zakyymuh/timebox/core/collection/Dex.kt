@@ -21,8 +21,9 @@ data class DexEntry(
     /** The price seen for a wish, in rupiah: one price, or a range. */
     val priceLow: Long? = null,
     val priceHigh: Long? = null,
-    /** Up for sale, at [askingPrice] rupiah (each). */
+    /** On the Sale page, as [listing] says. */
     val forSale: Boolean = false,
+    /** Its normal price in rupiah, the one on its card; every offer is worked out from it. */
     val askingPrice: Long? = null,
     /** The whole plant was sold on this day: kept, but out of the collection. */
     val soldOn: LocalDate? = null,
@@ -36,7 +37,17 @@ data class DexEntry(
     val diedNote: String = "",
     /** Starred by the owner, for the ★ filter. */
     val starred: Boolean = false,
+    /** How it is being sold; null when it isn't. */
+    val listing: Listing? = null,
 ) {
+    val hasPrice: Boolean get() = askingPrice != null && askingPrice > 0
+
+    /** Can be picked for the sale menu: still here, priced, and not held for a buyer. */
+    val canList: Boolean get() = inCollection && hasPrice && listing?.booked != true
+
+    /** What it sells for now: the price a buyer booked it at, else its offer's, else the card's. */
+    val salePrice: Long? get() = listing?.bookedPrice ?: askingPrice?.let { Listings.price(it, listing?.percent ?: 0) }
+
     /** Owned and still here: what the collection's count and breeding show. */
     val inCollection: Boolean get() = owned && soldOn == null && diedOn == null
 

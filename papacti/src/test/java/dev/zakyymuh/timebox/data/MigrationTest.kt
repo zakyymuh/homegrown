@@ -606,4 +606,34 @@ class MigrationTest {
         assertEquals(listOf("from Bandung", ""), rows.map { it.note })
         assertEquals(listOf(false, true), rows.map { it.starred })
     }
+
+    @Test
+    fun `the upgrade to 23 makes priced for-sale plants Basic and sends unpriced ones home`() = runTest {
+        createVersion1()
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context)
+                .name(name)
+                .callback(object : SupportSQLiteOpenHelper.Callback(22) {
+                    override fun onCreate(db: SupportSQLiteDatabase) = error("the v1 file must already exist")
+                    override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {
+                        ALL_MIGRATIONS.filter { it.endVersion <= 22 }.forEach { it.migrate(db) }
+                    }
+                })
+                .build(),
+        )
+        helper.writableDatabase.apply {
+            val columns = "(id, number, name, species, owned, photo, acquired, note, createdAt, priceLow, priceHigh, coverPinned, forSale, askingPrice, soldOn, forSaleSince, location, starred)"
+            execSQL("INSERT INTO dex $columns VALUES (1, 1, 'Priced', 'Priced', 1, NULL, '$day', '', 0, NULL, NULL, 0, 1, 150000, NULL, '$day', 'INDOOR', 0)")
+            execSQL("INSERT INTO dex $columns VALUES (2, 2, 'Bare', 'Bare', 1, NULL, '$day', '', 0, NULL, NULL, 0, 1, NULL, NULL, '$day', 'INDOOR', 0)")
+            execSQL("INSERT INTO dex $columns VALUES (3, 3, 'Kept', 'Kept', 1, NULL, '$day', '', 0, NULL, NULL, 0, 0, 90000, NULL, NULL, 'FARM', 1)")
+        }
+        helper.close()
+
+        val rows = openCurrent().dexDao().entries()
+        assertEquals(listOf("Priced", "Bare", "Kept"), rows.map { it.name })
+        assertEquals(listOf(true, false, false), rows.map { it.forSale })
+        assertEquals(listOf("BASIC", null, null), rows.map { it.saleType })
+        assertEquals(listOf(day, null, null), rows.map { it.forSaleSince })
+        assertEquals(listOf(150_000L, null, 90_000L), rows.map { it.askingPrice })
+    }
 }

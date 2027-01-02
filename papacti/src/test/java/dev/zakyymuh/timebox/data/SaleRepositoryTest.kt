@@ -1,5 +1,10 @@
 package dev.zakyymuh.timebox.data
 
+import java.time.Duration
+import dev.zakyymuh.timebox.core.collection.SaleType
+import dev.zakyymuh.timebox.core.collection.SaleEvent
+import dev.zakyymuh.timebox.core.collection.Offer
+import dev.zakyymuh.timebox.core.collection.Listing
 import androidx.room.Room
 import dev.zakyymuh.timebox.core.collection.SaleForm
 import dev.zakyymuh.timebox.core.collection.SaleKind
@@ -210,11 +215,100 @@ class SaleRepositoryTest {
     }
 
     @Test
-    fun `sold with no price at all is refused`() = runTest {
+    fun `a plant with no price can be neither put up for sale nor sold`() = runTest {
         val id = plant()
-        repo.setForSale(id, true, null)
+        assertEquals(0, repo.list(mapOf(id to 0), Offer.Basic))
         assertNull(repo.sold(id, negotiated = null))
         assertTrue(repo.salesFlow().first().isEmpty())
-        assertTrue(db.dexDao().entry(id)!!.forSale)
+        assertFalse(db.dexDao().entry(id)!!.forSale)
+    }
+
+    private fun later(hours: Long) = SaleRepository(db, Clock.fixed(clock.instant().plus(Duration.ofHours(hours)), clock.zone))
+
+    private suspend fun priced(price: Long = 500_000, number: Int = 1): Long = plant(number = number).also { repo.setPrice(it, price) }
+
+    private suspend fun entry(id: Long) = db.dexDao().entry(id)!!.toModel()
+
+    @Test
+    fun `a flash deal can take a different percent per plant and skips unpriced ones`() = runTest {
+        val a = priced(number = 1)
+        val b = priced(number = 2)
+        val bare = plant(number = 3)
+        assertEquals(2, repo.list(mapOf(a to 10, b to 30, bare to 10), Offer.Flash(24)))
+        assertEquals(450_000L, entry(a).salePrice)
+        assertEquals(350_000L, entry(b).salePrice)
+        assertEquals(clock.instant().plus(Duration.ofHours(24)), entry(a).listing!!.endsAt)
+        assertNull(entry(bare).listing)
+    }
+
+    @Test
+    fun `a flash deal that ends goes back to the collection at the card's price`() = runTest {
+        val id = priced()
+        repo.list(mapOf(id to 10), Offer.Flash(6))
+        assertEquals(0, later(5).sweep())
+        assertEquals(1, later(6).sweep())
+        val e = entry(id)
+        assertTrue(e.inGrid)
+        assertNull(e.listing)
+        assertEquals(500_000L, e.askingPrice)
+    }
+
+    @Test
+    fun `an auction that ends waits for its result`() = runTest {
+        val id = priced()
+        repo.list(mapOf(id to 10), Offer.Auction(clock.instant().plus(Duration.ofHours(3))))
+        assertEquals(0, later(4).sweep())
+        assertEquals(450_000L, entry(id).salePrice)
+        assertTrue(later(4).book(id, "Rina", 610_000))
+        assertEquals(610_000L, entry(id).salePrice)
+    }
+
+    @Test
+    fun `a new seasonal sale is kept and can be used again`() = runTest {
+        val a = priced(number = 1)
+        val b = priced(number = 2)
+        repo.list(mapOf(a to 20), Offer.Seasonal(SaleEvent(0, "Year End", today.plusDays(1), today.plusDays(5), 20)))
+        val event = repo.eventsFlow().first().single()
+        assertEquals("Year End", event.name)
+        repo.list(mapOf(b to 20), Offer.Seasonal(event))
+        assertEquals(1, repo.eventsFlow().first().size)
+        assertEquals("Year End", entry(b).listing!!.event)
+        assertEquals(0, repo.list(mapOf(a to 20), Offer.Seasonal(event.copy(firstDay = today.minusDays(3), lastDay = today.minusDays(1)))))
+    }
+
+    @Test
+    fun `booking stops the timer and holds the type, and selling notes the buyer`() = runTest {
+        val id = priced()
+        repo.list(mapOf(id to 10), Offer.Flash(6))
+        assertFalse(repo.book(id, " ", null))
+        assertTrue(repo.book(id, "Rina", null))
+        assertEquals(0, later(48).sweep())
+        assertEquals(0, repo.list(mapOf(id to 0), Offer.Basic))
+        assertNotNull(repo.sold(id, negotiated = null))
+        val sale = repo.salesFlow().first().single()
+        assertEquals(450_000L, sale.price)
+        assertEquals("Rina", sale.note)
+        assertNull(entry(id).listing)
+    }
+
+    @Test
+    fun `releasing a booking makes it Basic at the card's price`() = runTest {
+        val id = priced()
+        repo.list(mapOf(id to 10), Offer.Flash(6))
+        repo.book(id, "Rina", 400_000)
+        repo.release(id)
+        assertEquals(Listing(SaleType.BASIC), entry(id).listing)
+        assertEquals(500_000L, entry(id).salePrice)
+    }
+
+    @Test
+    fun `a plant for sale cannot lose its price`() = runTest {
+        val id = priced()
+        repo.list(mapOf(id to 0), Offer.Basic)
+        repo.setPrice(id, null)
+        assertEquals(500_000L, entry(id).askingPrice)
+        repo.unlist(listOf(id))
+        repo.setPrice(id, null)
+        assertNull(entry(id).askingPrice)
     }
 }

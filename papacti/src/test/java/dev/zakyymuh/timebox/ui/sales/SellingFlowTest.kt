@@ -1,5 +1,7 @@
 package dev.zakyymuh.timebox.ui.sales
 
+import dev.zakyymuh.timebox.core.collection.Offer
+import dev.zakyymuh.timebox.data.setForSale
 import androidx.room.Room
 import dev.zakyymuh.timebox.core.collection.DexForm
 import dev.zakyymuh.timebox.core.collection.SaleKind
@@ -61,9 +63,9 @@ class SellingFlowTest {
 
     private fun detail(id: Long) = DexDetailViewModel(dex, PhotoStore(RuntimeEnvironment.getApplication()), id, sales)
 
-    private suspend fun forSale(id: Long, asking: Long?): DexDetailViewModel {
+    private suspend fun forSale(id: Long, asking: Long): DexDetailViewModel {
         val page = detail(id)
-        page.setForSale(true, asking)
+        sales.setForSale(id, true, asking)
         withTimeout(5_000) { page.state.first { it.entry?.forSale == true } }
         return page
     }
@@ -72,7 +74,7 @@ class SellingFlowTest {
     fun `putting a plant up for sale moves it from the grid to Sales, For sale`() = runBlocking {
         val astro = dex.add(DexForm("Astro"), owned = true, photo = null)
         val kikko = dex.add(DexForm("Kikko"), owned = true, photo = null)
-        val grid = CollectionViewModel(dex)
+        val grid = CollectionViewModel(dex, sales)
         withTimeout(5_000) { grid.lists.first { it?.grid?.size == 2 } }
 
         forSale(astro, 150_000)
@@ -114,25 +116,27 @@ class SellingFlowTest {
     }
 
     @Test
-    fun `sold with no price at all keeps nothing`() = runBlocking {
+    fun `marked plants go to the Sale page together from the sale menu`() = runBlocking {
         val astro = dex.add(DexForm("Astro"), owned = true, photo = null)
-        val kept = CompletableDeferred<Boolean>()
-        forSale(astro, null).sold(negotiated = null) { kept.complete(it) }
-        assertEquals(false, withTimeout(5_000) { kept.await() })
+        val kikko = dex.add(DexForm("Kikko"), owned = true, photo = null)
+        sales.setPrice(astro, 500_000)
+        sales.setPrice(kikko, 200_000)
+        val went = CompletableDeferred<Int>()
+        CollectionViewModel(dex, sales).saleMenu.list(mapOf(astro to 10, kikko to 20), Offer.Flash(24)) { went.complete(it) }
+        assertEquals(2, withTimeout(5_000) { went.await() })
 
-        val state = withTimeout(5_000) { SalesViewModel(sales).state.first { it != null } }!!
-        assertTrue(state.sold.isEmpty())
-        assertEquals(listOf(astro), state.forSale.map { it.id })
+        val state = withTimeout(5_000) { SalesViewModel(sales).state.first { it?.forSale?.size == 2 } }!!
+        assertEquals(listOf(450_000L, 160_000L), state.forSale.map { it.salePrice })
     }
 
     @Test
     fun `cancel sale puts the plant back in the grid and off For sale`() = runBlocking {
         val astro = dex.add(DexForm("Astro"), owned = true, photo = null)
-        val grid = CollectionViewModel(dex)
+        val grid = CollectionViewModel(dex, sales)
         val page = forSale(astro, 150_000)
         withTimeout(5_000) { grid.lists.first { it?.grid?.isEmpty() == true } }
 
-        page.setForSale(false, 150_000)
+        page.saleMenu.unlist(listOf(astro))
 
         val lists = withTimeout(5_000) { grid.lists.first { it?.grid?.size == 1 } }!!
         assertEquals(listOf(astro), lists.grid.map { it.id })

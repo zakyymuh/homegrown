@@ -58,7 +58,7 @@ class Pages internal constructor(val pager: PagerState) {
     /** A Collection tab to show next (0 collection, 1 wishlist); cleared once shown. */
     var collectionTab by mutableStateOf<Int?>(null)
 
-    /** True while plants are being picked on Collection: the bar steps aside and swipes pause. */
+    /** True while plants are being picked on Sale or Collection: the bar steps aside and swipes pause. */
     var selecting by mutableStateOf(false)
 
     suspend fun show(page: Page) = pager.animateScrollToPage(page.ordinal)

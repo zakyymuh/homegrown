@@ -1,5 +1,6 @@
 package dev.zakyymuh.timebox.ui.collection
 
+import dev.zakyymuh.timebox.ui.sales.SaleMenu
 import android.graphics.RectF
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -34,7 +35,9 @@ data class CollectionLists(
 )
 
 /** The two tabs. Null until loaded, so the empty message never flashes. */
-class CollectionViewModel(private val repo: DexRepository) : ViewModel() {
+class CollectionViewModel(private val repo: DexRepository, sales: SaleRepository) : ViewModel() {
+    val saleMenu = SaleMenu(sales, viewModelScope)
+
     val lists: StateFlow<CollectionLists?> = repo.entriesFlow()
         .map { all -> CollectionLists(grid = Dex.grid(all), wishlist = all.filterNot { it.owned }, gone = Dex.gone(all)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -135,13 +138,20 @@ class DexDetailViewModel(
         }
     }
 
-    /** Puts it up for sale at [asking] (or changes the price), or with false takes it back into the collection. */
-    fun setForSale(forSale: Boolean, asking: Long?) {
-        viewModelScope.launch { sales.setForSale(id, forSale, asking) }
+    val saleMenu = SaleMenu(sales, viewModelScope)
+
+    /** Holds it for [buyer] at [price]; [onDone] gets whether it could. */
+    fun book(buyer: String, price: Long?, onDone: (Boolean) -> Unit) {
+        viewModelScope.launch { onDone(sales.book(id, buyer, price)) }
+    }
+
+    /** The buyer backed out: a Basic listing again. */
+    fun release() {
+        viewModelScope.launch { sales.release(id) }
     }
 
     /**
-     * Sold today, at [negotiated] or else the asking price. [onDone] gets whether the sale was
+     * Sold today, at [negotiated] or else what it is selling for. [onDone] gets whether the sale was
      * kept (false with no price at all, or a plant already sold).
      */
     fun sold(negotiated: Long?, onDone: (Boolean) -> Unit) {

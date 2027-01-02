@@ -77,10 +77,10 @@ fun LocationIcon(location: Location?, modifier: Modifier = Modifier) {
 
 /**
  * Stands in for the top bar while plants are picked, the way a gallery does: ✕ stops,
- * the count, and Move to… once something is picked.
+ * the count, and Move to… once something is picked (unless the page offers it elsewhere).
  */
 @Composable
-fun SelectionBar(count: Int, onClose: () -> Unit, onMove: () -> Unit) {
+fun SelectionBar(count: Int, onClose: () -> Unit, onMove: (() -> Unit)? = null) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 16.dp),
@@ -95,7 +95,7 @@ fun SelectionBar(count: Int, onClose: () -> Unit, onMove: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        if (count > 0) {
+        if (count > 0 && onMove != null) {
             Pill(
                 "Move to…",
                 color = Fresh.Ink,

@@ -1,5 +1,9 @@
 package dev.zakyymuh.timebox.ui
 
+import kotlinx.coroutines.delay
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
@@ -76,6 +80,17 @@ fun AppNav(start: String?) {
     val pages = rememberPages()
     val scope = rememberCoroutineScope()
 
+    // While the app is open, a flash deal or seasonal sale that ends unsold goes back to Collection.
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                ServiceLocator.saleRepository(context).sweep()
+                delay(30_000)
+            }
+        }
+    }
+
     // A short horizontal slide, not the library's default 700ms crossfade. A back swipe
     // scrubs this animation with the finger: a crossfade shows two white screens through
     // each other, a slide moves the page away and reveals the one underneath.
@@ -100,7 +115,7 @@ fun AppNav(start: String?) {
                 factory = viewModelFactory { initializer { SalesViewModel(ServiceLocator.saleRepository(context)) } },
             )
             val collectionVm: CollectionViewModel = viewModel(
-                factory = viewModelFactory { initializer { CollectionViewModel(ServiceLocator.dexRepository(context)) } },
+                factory = viewModelFactory { initializer { CollectionViewModel(ServiceLocator.dexRepository(context), ServiceLocator.saleRepository(context)) } },
             )
             val menuVm: MenuViewModel = viewModel(
                 factory = viewModelFactory {
@@ -113,6 +128,7 @@ fun AppNav(start: String?) {
                     SalesScreen(
                         viewModel = salesVm,
                         onBack = null,
+                        onSelecting = { pages.selecting = it },
                         onOpenPlant = { id -> entry.ifResumed { nav.go(Destinations.dex(id)) } },
                     )
                 },

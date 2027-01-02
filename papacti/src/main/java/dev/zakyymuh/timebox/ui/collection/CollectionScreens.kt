@@ -1,5 +1,13 @@
 package dev.zakyymuh.timebox.ui.collection
 
+import dev.zakyymuh.timebox.ui.sales.rememberNow
+import dev.zakyymuh.timebox.ui.sales.SaleTypeSheet
+import dev.zakyymuh.timebox.ui.sales.SaleMenuItem
+import dev.zakyymuh.timebox.ui.sales.SaleMenuBar
+import dev.zakyymuh.timebox.ui.sales.OfferSheet
+import dev.zakyymuh.timebox.ui.sales.BookDialog
+import dev.zakyymuh.timebox.core.collection.SaleType
+import dev.zakyymuh.timebox.core.collection.Listings
 import dev.zakyymuh.timebox.core.icons.PixelIcon
 import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import dev.zakyymuh.timebox.ui.icons.PixelText
@@ -160,6 +168,9 @@ fun CollectionScreen(
     var picked by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     var moving by rememberSaveable { mutableStateOf(false) }
     val selecting = picked.isNotEmpty()
+    // The sale type chosen for the marked plants, and the plant whose price is being set.
+    var offering by rememberSaveable { mutableStateOf<SaleType?>(null) }
+    var pricing by rememberSaveable { mutableStateOf<Long?>(null) }
     val context = LocalContext.current
     BackHandler(enabled = selecting) { picked = emptyList() }
     LaunchedEffect(selecting) { onSelecting(selecting) }
@@ -187,11 +198,55 @@ fun CollectionScreen(
         )
     }
 
-    Scaffold(containerColor = Fresh.Page) { insets ->
+    offering?.let { type ->
+        val marked = all?.grid?.filter { it.id in picked && it.canList }.orEmpty()
+        if (marked.isNotEmpty()) {
+            OfferSheet(
+                viewModel.saleMenu,
+                type,
+                marked,
+                onDone = {
+                    offering = null
+                    picked = emptyList()
+                },
+                onDismiss = { offering = null },
+            )
+        }
+    }
+    pricing?.let { id ->
+        all?.grid?.firstOrNull { it.id == id }?.let { plant ->
+            AskingPriceDialog(
+                title = "Price for ${plant.name}",
+                asking = plant.askingPrice,
+                required = false,
+                onSave = { price ->
+                    pricing = null
+                    viewModel.saleMenu.setPrice(id, price)
+                },
+                onDismiss = { pricing = null },
+            )
+        }
+    }
+    val mark: (Long) -> Unit = { id ->
+        if (id in picked || all?.grid?.any { it.id == id && it.canList } == true) {
+            picked = picked.toggled(id)
+        } else {
+            Toast.makeText(context, "Add a price first, then you can mark it", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    Scaffold(
+        containerColor = Fresh.Page,
+        bottomBar = {
+            if (selecting) {
+                SaleMenuBar(onPick = { offering = it }) { SaleMenuItem(PixelIcon.FARM, "Move") { moving = true } }
+            }
+        },
+    ) { insets ->
         Column(Modifier.padding(insets).fillMaxSize()) {
             Column(Modifier.padding(horizontal = 20.dp)) {
                 if (selecting) {
-                    SelectionBar(picked.size, onClose = { picked = emptyList() }, onMove = { moving = true })
+                    SelectionBar(picked.size, onClose = { picked = emptyList() })
                 } else {
                     TopBar(title = "My plants", onBack = onBack) {
                         RoundButton(onClick = { onRegister(!wishlist) }, size = 40.dp, description = if (wishlist) "Add a wish" else "Register a plant") {
@@ -256,8 +311,9 @@ fun CollectionScreen(
                         onStar = onStar,
                         starredOnly = starredOnly,
                         picked = picked,
-                        onOpen = { id -> if (selecting) picked = picked.toggled(id) else onOpen(id) },
-                        onPick = { id -> picked = picked.toggled(id) },
+                        onOpen = { id -> if (selecting) mark(id) else onOpen(id) },
+                        onPick = mark,
+                        onPrice = if (selecting) null else { id -> pricing = id },
                     )
                 }
             }
@@ -278,6 +334,8 @@ private fun DexGrid(
     onOpen: (Long) -> Unit,
     picked: List<Long> = emptyList(),
     onPick: ((Long) -> Unit)? = null,
+    /** Tapping the price on a tile. */
+    onPrice: ((Long) -> Unit)? = null,
     /** Plants that died: greyed at the bottom, under their own heading; never picked. */
     gone: List<DexEntry> = emptyList(),
     /** The ☆ on each tile. */
@@ -323,6 +381,8 @@ private fun DexGrid(
                         picked = entry.id in picked,
                         onLongClick = onPick?.let { pick -> { pick(entry.id) } },
                         onStar = onStar?.takeIf { picked.isEmpty() }?.let { star -> { star(entry) } },
+                        showPrice = !wishlist,
+                        onPrice = onPrice?.let { price -> { price(entry.id) } },
                     ) { onOpen(entry.id) }
                 }
                 if (gone.isNotEmpty()) {
@@ -395,6 +455,9 @@ internal fun DexCard(
     picked: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     onStar: (() -> Unit)? = null,
+    /** The card's price under the name, or "Add a price"; [onPrice] changes it. */
+    showPrice: Boolean = false,
+    onPrice: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     Column(
@@ -409,7 +472,7 @@ internal fun DexCard(
             DexPhoto(entry.photo, Modifier.matchParentSize(), wished = !entry.owned || entry.died)
             overlay()
             if (onStar != null && !picked) {
-                StarButton(entry.starred, onStar, Modifier.align(Alignment.TopEnd).padding(4.dp))
+                StarButton(entry.starred, onStar, Modifier.align(Alignment.TopEnd))
             }
             if (picked) {
                 Box(
@@ -428,6 +491,18 @@ internal fun DexCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (showPrice) {
+                Text(
+                    entry.askingPrice?.takeIf { entry.hasPrice }?.let(Money::rupiah) ?: "Add a price",
+                    style = Label,
+                    color = if (entry.hasPrice) Fresh.GreenDeep else Fresh.InkSoft,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .then(if (onPrice != null) Modifier.clickable(onClickLabel = "Change the price", onClick = onPrice) else Modifier)
+                        .padding(vertical = 6.dp),
+                )
+            }
             if (entry.owned) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -473,8 +548,12 @@ fun DexDetailScreen(
     var repotting by rememberSaveable { mutableStateOf(false) }
     var dying by rememberSaveable { mutableStateOf(false) }
     var moving by rememberSaveable { mutableStateOf(false) }
-    // The $ dialog, the asking-price dialog on the shelf, and the Sold pop-up.
+    // How to sell it, then that offer; its price; holding it for a buyer; and the Sold pop-up.
     var listing by rememberSaveable { mutableStateOf(false) }
+    var offering by rememberSaveable { mutableStateOf<SaleType?>(null) }
+    var listAfterPrice by rememberSaveable { mutableStateOf(false) }
+    var booking by rememberSaveable { mutableStateOf(false) }
+    val now = rememberNow(viewModel.saleMenu::now)
     var pricing by rememberSaveable { mutableStateOf(false) }
     var selling by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -582,39 +661,69 @@ fun DexDetailScreen(
         }
     }
 
-    // In the collection: $ puts it on the Sales shelf, and it leaves the grid, so go back there.
-    val listable = state.entry?.takeIf { it.inGrid }
-    if (listing && listable != null) {
+    val kept = state.entry?.takeIf { it.inCollection }
+    if (pricing && kept != null) {
         AskingPriceDialog(
-            title = "Put ${listable.name} up for sale",
-            asking = listable.askingPrice,
-            confirm = "Put up for sale",
-            onSave = { asking ->
+            title = "Price for ${kept.name}",
+            asking = kept.askingPrice,
+            required = kept.forSale || listAfterPrice,
+            onSave = { price ->
+                pricing = false
+                viewModel.saleMenu.setPrice(kept.id, price)
+                if (listAfterPrice) listing = true
+                listAfterPrice = false
+            },
+            onDismiss = {
+                pricing = false
+                listAfterPrice = false
+            },
+        )
+    }
+    // In the collection: Sale asks how, then it goes to the Sale page and leaves the grid, so go back there.
+    if (listing && kept?.canList == true) {
+        SaleTypeSheet(
+            kept.name,
+            onPick = {
                 listing = false
-                viewModel.setForSale(true, asking)
-                onBack()
+                offering = it
             },
             onDismiss = { listing = false },
         )
     }
-    // On the shelf: change the asking price, or sell it.
-    val shelved = state.entry?.takeIf { it.inCollection && it.forSale }
-    if (pricing && shelved != null) {
-        AskingPriceDialog(
-            title = "Asking price for ${shelved.name}",
-            asking = shelved.askingPrice,
-            confirm = "Save",
-            onSave = { asking ->
-                pricing = false
-                viewModel.setForSale(true, asking)
+    offering?.let { type ->
+        if (kept?.canList == true) {
+            OfferSheet(
+                viewModel.saleMenu,
+                type,
+                listOf(kept),
+                onDone = {
+                    offering = null
+                    onBack()
+                },
+                onDismiss = { offering = null },
+            )
+        }
+    }
+    // On the Sale page: hold it for a buyer, or sell it.
+    val shelved = kept?.takeIf { it.forSale }
+    if (booking && shelved != null) {
+        BookDialog(
+            name = shelved.name,
+            price = shelved.salePrice,
+            auction = shelved.listing?.type == SaleType.AUCTION,
+            onBook = { buyer, price ->
+                booking = false
+                viewModel.book(buyer, price) { booked ->
+                    if (!booked) Toast.makeText(context, "Couldn't book it", Toast.LENGTH_SHORT).show()
+                }
             },
-            onDismiss = { pricing = false },
+            onDismiss = { booking = false },
         )
     }
     if (selling && shelved != null) {
         SoldDialog(
             name = shelved.name,
-            asking = shelved.askingPrice,
+            asking = shelved.salePrice,
             onSold = { negotiated ->
                 selling = false
                 viewModel.sold(negotiated) { kept ->
@@ -674,7 +783,7 @@ fun DexDetailScreen(
             val share: () -> Unit = {
                 scope.launch {
                     if (onShelf) {
-                        ShareCard.sharePlantForSale(context, e.photo, e.name, e.askingPrice, e.species, e.note)
+                        ShareCard.sharePlantForSale(context, e.photo, e.name, e.salePrice, e.species, e.note)
                     } else {
                         ShareCard.sharePlant(context, e.photo, e.name, e.species, e.note)
                     }
@@ -712,7 +821,8 @@ fun DexDetailScreen(
                     }
                     PostFacts(
                         e,
-                        onPrice = if (onShelf) ({ pricing = true }) else null,
+                        sale = Listings.summary(e, now, viewModel.saleMenu.zone),
+                        onPrice = if (e.inCollection) ({ pricing = true }) else null,
                         onSpecies = { onOpenSpecies(Dictionary.keyOf(e.species)) },
                     )
                     origin?.let { OriginLine(it, onOpenPlant, Modifier.padding(top = 8.dp), died = diedIds) }
@@ -744,26 +854,39 @@ fun DexDetailScreen(
                         Text(e.diedNote, style = Small, color = Fresh.InkSoft, modifier = Modifier.padding(horizontal = 4.dp))
                     }
                 }
-                onShelf -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = { selling = true },
-                        shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = Fresh.Ink, contentColor = Fresh.Page),
-                        modifier = Modifier.weight(1f).height(56.dp),
-                    ) {
-                        PixelGlyph(PixelIcon.SOLD, size = 20.dp)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Sold", style = MaterialTheme.typography.labelLarge)
+                onShelf -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    val booked = e.listing?.booked == true
+                    val auction = e.listing?.type == SaleType.AUCTION
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(
+                            onClick = { selling = true },
+                            shape = CircleShape,
+                            colors = ButtonDefaults.buttonColors(containerColor = Fresh.Ink, contentColor = Fresh.Page),
+                            modifier = Modifier.weight(1f).height(56.dp),
+                        ) {
+                            PixelGlyph(PixelIcon.SOLD, size = 20.dp)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Sold", style = MaterialTheme.typography.labelLarge)
+                        }
+                        OutlinedButton(
+                            onClick = { if (booked) viewModel.release() else booking = true },
+                            shape = CircleShape,
+                            border = BorderStroke(1.5.dp, Fresh.Ink),
+                            modifier = Modifier.weight(1f).height(56.dp),
+                        ) {
+                            PixelGlyph(if (booked) PixelIcon.UNLOCK else PixelIcon.ACCOUNT, size = 20.dp)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                if (booked) "Release" else if (auction) "Winner" else "Book",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = Fresh.Ink,
+                            )
+                        }
                     }
-                    OutlinedButton(
-                        onClick = { viewModel.setForSale(false, e.askingPrice) },
-                        shape = CircleShape,
-                        border = BorderStroke(1.5.dp, Fresh.Ink),
-                        modifier = Modifier.weight(1f).height(56.dp),
-                    ) {
-                        PixelGlyph(PixelIcon.CLOSE, size = 20.dp)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Cancel sale", style = MaterialTheme.typography.labelLarge, color = Fresh.Ink)
+                    if (!booked) {
+                        TextButton(onClick = { viewModel.saleMenu.unlist(listOf(e.id)) }, modifier = Modifier.heightIn(min = 44.dp)) {
+                            Text(if (e.listing?.ended(now) == true) "No bids, back to collection" else "Take off sale", color = Fresh.InkSoft)
+                        }
                     }
                 }
                 e.inGrid -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -790,7 +913,14 @@ fun DexDetailScreen(
                         Text("Breed", style = MaterialTheme.typography.labelLarge, color = Fresh.Ink)
                     }
                     OutlinedButton(
-                        onClick = { listing = true },
+                        onClick = {
+                            if (e.canList) {
+                                listing = true
+                            } else {
+                                listAfterPrice = true
+                                pricing = true
+                            }
+                        },
                         shape = CircleShape,
                         border = BorderStroke(1.5.dp, Fresh.Ink),
                         contentPadding = PaddingValues(horizontal = 8.dp),
@@ -867,21 +997,18 @@ private fun PostHeader(e: DexEntry, menu: List<PostMenuItem>) {
 }
 
 /**
- * The plant's facts, each said once on its own line: the price seen for a wish or the asking
- * price on the shelf (tap to change it), and its care, which opens the species.
+ * The plant's facts, each said once on its own line: the price seen for a wish or the card's
+ * own price (tap to change it), how it is being sold, and its care, which opens the species.
  */
 @Composable
-private fun PostFacts(e: DexEntry, onPrice: (() -> Unit)?, onSpecies: () -> Unit) {
+private fun PostFacts(e: DexEntry, sale: String?, onPrice: (() -> Unit)?, onSpecies: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!e.owned) Dex.price(e.priceLow, e.priceHigh)?.let { FactLine(PixelIcon.SALE, "Seen for $it") }
-        if (onPrice != null) {
-            FactLine(
-                PixelIcon.SALE,
-                e.askingPrice?.let { "For sale at ${Money.rupiah(it)}" } ?: "For sale, no price set",
-                link = true,
-                onClick = onPrice,
-            )
+        val price = e.askingPrice?.takeIf { e.hasPrice }
+        if (e.owned && (price != null || onPrice != null)) {
+            FactLine(PixelIcon.BASIC, price?.let { "Price ${Money.rupiah(it)}" } ?: "Add a price", link = onPrice != null, onClick = onPrice)
         }
+        e.listing?.let { listing -> sale?.let { FactLine(listing.type.icon, it) } }
         SpeciesCatalog.find(e.species)?.let { s ->
             FactLine(PixelIcon.LIGHT, "${s.sunIcons}  ${s.gritIcons}  ${s.habitat.label}", onClick = onSpecies)
         }
@@ -1185,22 +1312,20 @@ internal fun KindSwitch(owned: Boolean, onChange: (Boolean) -> Unit, modifier: M
     }
 }
 
-/** The star, outlined or filled: on a tile's photo, or beside the title on a plant's page ([onPage]). */
+/** The star on a tile's photo: small, in a dark circle, with room around it to tap. */
 @Composable
-private fun StarButton(starred: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, onPage: Boolean = false) {
+private fun StarButton(starred: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .size(if (onPage) 48.dp else 36.dp)
+            .size(40.dp)
             .clip(CircleShape)
-            .then(if (onPage) Modifier else Modifier.background(Color.Black.copy(alpha = 0.28f)))
             .clickable(onClickLabel = if (starred) "Remove star" else "Star", onClick = onClick)
             .semantics { contentDescription = if (starred) "Starred" else "Not starred" },
         contentAlignment = Alignment.Center,
     ) {
-        PixelGlyph(
-            if (starred) PixelIcon.STAR else PixelIcon.STAR_OUTLINE,
-            size = if (onPage) 28.dp else 22.dp,
-        )
+        Box(Modifier.size(26.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.28f)), contentAlignment = Alignment.Center) {
+            PixelGlyph(if (starred) PixelIcon.STAR else PixelIcon.STAR_OUTLINE, size = 15.dp)
+        }
     }
 }
 

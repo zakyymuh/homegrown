@@ -13,6 +13,8 @@ import androidx.room.Update
 import dev.zakyymuh.timebox.core.collection.DexEntry
 import dev.zakyymuh.timebox.core.collection.DexOrigin
 import dev.zakyymuh.timebox.core.collection.DexShot
+import dev.zakyymuh.timebox.core.collection.Listing
+import dev.zakyymuh.timebox.core.collection.SaleType
 import dev.zakyymuh.timebox.core.location.Location
 import dev.zakyymuh.timebox.core.location.Moves
 import kotlinx.coroutines.flow.Flow
@@ -54,13 +56,58 @@ data class DexEntity(
     @ColumnInfo(defaultValue = "") val diedNote: String = "",
     /** Starred by the owner (v21). */
     @ColumnInfo(defaultValue = "0") val starred: Boolean = false,
+    /** How it is being sold (v23): a [SaleType] name and its settings; all empty when [forSale] is off. */
+    val saleType: String? = null,
+    @ColumnInfo(defaultValue = "0") val salePercent: Int = 0,
+    val saleStartsAt: Instant? = null,
+    val saleEndsAt: Instant? = null,
+    val saleEvent: String? = null,
+    val bookedBy: String? = null,
+    val bookedPrice: Long? = null,
 ) {
+    /** On the Sale page as [listing], since [on] unless it was there already. */
+    fun listed(listing: Listing, on: LocalDate) = copy(
+        forSale = true,
+        forSaleSince = forSaleSince?.takeIf { forSale } ?: on,
+        saleType = listing.type.name,
+        salePercent = listing.percent,
+        saleStartsAt = listing.startsAt,
+        saleEndsAt = listing.endsAt,
+        saleEvent = listing.event,
+        bookedBy = listing.bookedBy,
+        bookedPrice = listing.bookedPrice,
+    )
+
+    /** Off the Sale page; the card's price stays. */
+    fun unlisted() = copy(
+        forSale = false,
+        forSaleSince = null,
+        saleType = null,
+        salePercent = 0,
+        saleStartsAt = null,
+        saleEndsAt = null,
+        saleEvent = null,
+        bookedBy = null,
+        bookedPrice = null,
+    )
+
+    private fun listing(): Listing? = if (!forSale) null else Listing(
+        type = SaleType.entries.firstOrNull { it.name == saleType } ?: SaleType.BASIC,
+        percent = salePercent,
+        startsAt = saleStartsAt,
+        endsAt = saleEndsAt,
+        event = saleEvent,
+        bookedBy = bookedBy,
+        bookedPrice = bookedPrice,
+    )
+
     fun toModel() = DexEntry(
         id, number, name, species, owned, photo, acquired, note, priceLow, priceHigh, forSale, askingPrice, soldOn, forSaleSince,
         location = Location.of(location),
         diedOn = diedOn,
         diedNote = diedNote,
         starred = starred,
+        listing = listing(),
     )
 }
 
