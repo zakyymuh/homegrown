@@ -1,7 +1,7 @@
 package dev.zakyymuh.timebox.ui.collection
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -82,7 +82,7 @@ fun DexPhoto(
             if (wished) {
                 Text(text = "?", fontSize = emojiSize, color = Fresh.InkSoft, modifier = Modifier.alpha(0.5f))
             } else {
-                Glyph(Glyphs.Plant, tint = Fresh.Ink, size = emojiSize.value.dp)
+                PixelGlyph(PixelIcon.COLLECTION, size = emojiSize.value.dp)
             }
         }
     }

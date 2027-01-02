@@ -1,5 +1,8 @@
 package dev.zakyymuh.timebox.ui
 
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
+import dev.zakyymuh.timebox.ui.icons.PixelSymbol
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
@@ -44,9 +47,10 @@ class MainActivity : ComponentActivity() {
             DailyTheme {
                 // papacti draws icons from its icon set; the shared top bar's back arrow too.
                 androidx.compose.runtime.CompositionLocalProvider(
-                    dev.zakyymuh.timebox.ui.common.LocalBackGlyph provides { color ->
-                        dev.zakyymuh.timebox.ui.icons.Glyph(dev.zakyymuh.timebox.ui.icons.Glyphs.Back, tint = color)
+                    dev.zakyymuh.timebox.ui.common.LocalBackGlyph provides { _ ->
+                        PixelGlyph(PixelIcon.BACK)
                     },
+                    dev.zakyymuh.timebox.ui.common.LocalSymbol provides { symbol -> PixelSymbol(symbol) },
                 ) {
                     AppNav(start = Destinations.from(intent))
                 }

@@ -1,10 +1,10 @@
 package dev.zakyymuh.timebox.ui.collection
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
-import dev.zakyymuh.timebox.ui.icons.IconButtonRound
+import dev.zakyymuh.timebox.core.icons.PixelIcon
 import dev.zakyymuh.timebox.ui.icons.PixelGlyph
-import dev.zakyymuh.timebox.ui.icons.vector
+import dev.zakyymuh.timebox.ui.icons.PixelText
+import dev.zakyymuh.timebox.ui.icons.pixel
+import dev.zakyymuh.timebox.ui.icons.IconButtonRound
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -87,7 +87,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontStyle
-import dev.zakyymuh.timebox.core.icons.PixelIcon
 import dev.zakyymuh.timebox.core.location.Location
 import dev.zakyymuh.timebox.core.location.Moves
 import dev.zakyymuh.timebox.ui.location.LocationIcon
@@ -228,11 +227,11 @@ fun CollectionScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             ) {
-                Choice("Starred", selected = starredOnly, icon = if (starredOnly) Glyphs.Star else Glyphs.StarOutline) { starredOnly = !starredOnly }
+                Choice("Starred", selected = starredOnly, icon = if (starredOnly) PixelIcon.STAR else PixelIcon.STAR_OUTLINE) { starredOnly = !starredOnly }
                 // The place chips sit in this same row (a scroll inside a scroll would not measure).
                 if (!wishlist) {
                     Choice("All", selected = place == null) { place = null }
-                    Location.entries.forEach { at -> Choice(at.named, selected = place == at, icon = at.vector) { place = at } }
+                    Location.entries.forEach { at -> Choice(at.named, selected = place == at, icon = at.pixel) { place = at } }
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -330,7 +329,7 @@ private fun DexGrid(
                     item(key = "gone", span = { GridItemSpan(maxLineSpan) }) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
                             Box(Modifier.weight(1f).height(1.dp).background(Fresh.InkSoft.copy(alpha = 0.25f)))
-                            Glyph(Glyphs.Died, tint = Fresh.Ink, size = 16.dp, modifier = Modifier.padding(start = 12.dp))
+                            PixelGlyph(PixelIcon.DIED, size = 16.dp, modifier = Modifier.padding(start = 12.dp))
                             Text(
                                 "Gone, ${gone.size}",
                                 style = Label,
@@ -358,7 +357,7 @@ private fun SortMenu(sort: DexSort, sorts: List<DexSort>, onPick: (DexSort) -> U
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.clip(CircleShape).background(Fresh.Card).clickable { open = true }.padding(horizontal = 12.dp, vertical = 6.dp),
         ) {
-            Glyph(Glyphs.Sort, size = 16.dp)
+            PixelGlyph(PixelIcon.SORT, size = 16.dp)
             Spacer(Modifier.width(6.dp))
             Text(sort.label, style = Small, color = Fresh.Ink)
         }
@@ -415,9 +414,9 @@ internal fun DexCard(
             if (picked) {
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(28.dp).clip(CircleShape).background(Fresh.Green),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(28.dp).clip(CircleShape).background(Color.White),
                 ) {
-                    Glyph(Glyphs.Check, tint = Color.White, size = 18.dp, description = "Picked")
+                    PixelGlyph(PixelIcon.CHECK, size = 18.dp, description = "Picked")
                 }
             }
         }
@@ -444,7 +443,7 @@ internal fun DexCard(
             if (!entry.owned) {
                 // A wish has no place yet, so its tile shows what it will need instead.
                 SpeciesCatalog.find(entry.species)?.let { s ->
-                    Text("${s.sunIcons} ${s.gritIcons}", style = Small, maxLines = 1)
+                    PixelText("${s.sunIcons} ${s.gritIcons}", style = Small, maxLines = 1)
                 }
                 Dex.price(entry.priceLow, entry.priceHigh)?.let {
                     Text(it, style = Small, color = Fresh.GreenDeep, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -683,14 +682,14 @@ fun DexDetailScreen(
             }
             val place = e.location
             val menu = buildList {
-                if (!e.readOnly && !onShelf) add(PostMenuItem("Edit", Glyphs.Edit, onClick = onEdit))
-                add(PostMenuItem(if (e.starred) "Remove star" else "Star", if (e.starred) Glyphs.Star else Glyphs.StarOutline) { viewModel.setStarred(!e.starred) })
-                if (!e.readOnly) add(PostMenuItem("Add photo", Glyphs.AddPhoto, onClick = pick))
-                add(PostMenuItem("Share", Glyphs.Share, onClick = share))
+                if (!e.readOnly && !onShelf) add(PostMenuItem("Edit", PixelIcon.EDIT, onClick = onEdit))
+                add(PostMenuItem(if (e.starred) "Remove star" else "Star", if (e.starred) PixelIcon.STAR else PixelIcon.STAR_OUTLINE) { viewModel.setStarred(!e.starred) })
+                if (!e.readOnly) add(PostMenuItem("Add photo", PixelIcon.ADD_PHOTO, onClick = pick))
+                add(PostMenuItem("Share", PixelIcon.SHARE, onClick = share))
                 if (e.inCollection && place != null) {
-                    add(PostMenuItem(if (place.other == dev.zakyymuh.timebox.core.location.Location.FARM) "Move to farm" else "Move indoor", place.other.vector) { moving = true })
+                    add(PostMenuItem(if (place.other == dev.zakyymuh.timebox.core.location.Location.FARM) "Move to farm" else "Move indoor", place.other.pixel) { moving = true })
                 }
-                if (e.inCollection) add(PostMenuItem("Mark as died", Glyphs.Died, danger = true) { dying = true })
+                if (e.inCollection) add(PostMenuItem("Mark as died", PixelIcon.DIED, danger = true) { dying = true })
             }
 
             // The plant as one post: header, photo, the note as its caption, then its facts.
@@ -719,7 +718,7 @@ fun DexDetailScreen(
                     origin?.let { OriginLine(it, onOpenPlant, Modifier.padding(top = 8.dp), died = diedIds) }
                     val info = Encyclopedia.matching(e.name) ?: e.species.takeIf { it.isNotBlank() }?.let(Encyclopedia::matching)
                     if (info != null) {
-                        FactLine(Glyphs.Dictionary, "Read about ${info.name}", link = true, onClick = { onOpenEntry(info.id) }, modifier = Modifier.padding(top = 8.dp))
+                        FactLine(PixelIcon.DICTIONARY, "Read about ${info.name}", link = true, onClick = { onOpenEntry(info.id) }, modifier = Modifier.padding(top = 8.dp))
                     }
                 }
             }
@@ -752,7 +751,7 @@ fun DexDetailScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = Fresh.Ink, contentColor = Fresh.Page),
                         modifier = Modifier.weight(1f).height(56.dp),
                     ) {
-                        Glyph(Glyphs.Sold, tint = Fresh.Page, size = 20.dp)
+                        PixelGlyph(PixelIcon.SOLD, size = 20.dp)
                         Spacer(Modifier.width(8.dp))
                         Text("Sold", style = MaterialTheme.typography.labelLarge)
                     }
@@ -762,7 +761,7 @@ fun DexDetailScreen(
                         border = BorderStroke(1.5.dp, Fresh.Ink),
                         modifier = Modifier.weight(1f).height(56.dp),
                     ) {
-                        Glyph(Glyphs.Close, tint = Fresh.Ink, size = 20.dp)
+                        PixelGlyph(PixelIcon.CLOSE, size = 20.dp)
                         Spacer(Modifier.width(8.dp))
                         Text("Cancel sale", style = MaterialTheme.typography.labelLarge, color = Fresh.Ink)
                     }
@@ -775,7 +774,7 @@ fun DexDetailScreen(
                         contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier.weight(1f).height(56.dp),
                     ) {
-                        Glyph(Glyphs.Plant, tint = Fresh.Page, size = 20.dp)
+                        PixelGlyph(PixelIcon.COLLECTION, size = 20.dp)
                         Spacer(Modifier.width(6.dp))
                         Text("Repot", style = MaterialTheme.typography.labelLarge)
                     }
@@ -786,7 +785,7 @@ fun DexDetailScreen(
                         contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier.weight(1f).height(56.dp),
                     ) {
-                        Glyph(Glyphs.Breed, tint = Fresh.Ink, size = 20.dp)
+                        PixelGlyph(PixelIcon.BREEDING, size = 20.dp)
                         Spacer(Modifier.width(6.dp))
                         Text("Breed", style = MaterialTheme.typography.labelLarge, color = Fresh.Ink)
                     }
@@ -797,7 +796,7 @@ fun DexDetailScreen(
                         contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier.weight(1f).height(56.dp),
                     ) {
-                        Glyph(Glyphs.Sale, tint = Fresh.Ink, size = 20.dp)
+                        PixelGlyph(PixelIcon.SALE, size = 20.dp)
                         Spacer(Modifier.width(6.dp))
                         Text("Sale", style = MaterialTheme.typography.labelLarge, color = Fresh.Ink)
                     }
@@ -805,13 +804,15 @@ fun DexDetailScreen(
                 !e.owned -> Button(
                     onClick = {
                         viewModel.gotIt()
-                        Toast.makeText(context, "Welcome home, ${e.name}! 🎉", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Welcome home, ${e.name}!", Toast.LENGTH_SHORT).show()
                     },
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = Fresh.Ink, contentColor = Fresh.Page),
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                 ) {
-                    Text("Got it! 🎉", style = MaterialTheme.typography.labelLarge)
+                    PixelGlyph(PixelIcon.COLLECTION, size = 20.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Got it!", style = MaterialTheme.typography.labelLarge)
                 }
             }
 
@@ -830,7 +831,7 @@ fun DexDetailScreen(
 private val PostShape = RoundedCornerShape(28.dp)
 
 /** One line of the post's ☰ menu; [danger] draws it in red. */
-private class PostMenuItem(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val danger: Boolean = false, val onClick: () -> Unit)
+private class PostMenuItem(val label: String, val icon: PixelIcon, val danger: Boolean = false, val onClick: () -> Unit)
 
 /** The post's head: the plant's title, a star when it's starred, and ☰ with everything you can do. */
 @Composable
@@ -844,16 +845,16 @@ private fun PostHeader(e: DexEntry, menu: List<PostMenuItem>) {
             color = Fresh.Ink,
             modifier = Modifier.weight(1f, fill = false),
         )
-        if (e.starred) Glyph(Glyphs.Star, size = 20.dp, description = "Starred", modifier = Modifier.padding(start = 6.dp))
+        if (e.starred) PixelGlyph(PixelIcon.STAR, size = 20.dp, description = "Starred", modifier = Modifier.padding(start = 6.dp))
         Spacer(Modifier.weight(1f))
         Box {
-            IconButtonRound(Glyphs.Menu, onClick = { open = true }, description = "More", container = Fresh.Card, size = 44.dp)
+            IconButtonRound(PixelIcon.MORE, onClick = { open = true }, description = "More", container = Fresh.Card, size = 44.dp)
             DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Fresh.Page) {
                 menu.forEach { item ->
                     val color = if (item.danger) Fresh.Error else Fresh.Ink
                     DropdownMenuItem(
                         text = { Text(item.label, color = color) },
-                        leadingIcon = { Glyph(item.icon, tint = color, size = 20.dp) },
+                        leadingIcon = { PixelGlyph(item.icon, size = 20.dp) },
                         onClick = {
                             open = false
                             item.onClick()
@@ -872,17 +873,17 @@ private fun PostHeader(e: DexEntry, menu: List<PostMenuItem>) {
 @Composable
 private fun PostFacts(e: DexEntry, onPrice: (() -> Unit)?, onSpecies: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (!e.owned) Dex.price(e.priceLow, e.priceHigh)?.let { FactLine(Glyphs.Sale, "Seen for $it") }
+        if (!e.owned) Dex.price(e.priceLow, e.priceHigh)?.let { FactLine(PixelIcon.SALE, "Seen for $it") }
         if (onPrice != null) {
             FactLine(
-                Glyphs.Sale,
+                PixelIcon.SALE,
                 e.askingPrice?.let { "For sale at ${Money.rupiah(it)}" } ?: "For sale, no price set",
                 link = true,
                 onClick = onPrice,
             )
         }
         SpeciesCatalog.find(e.species)?.let { s ->
-            FactLine(Glyphs.Light, "${s.sunIcons}  ${s.gritIcons}  ${s.habitat.label}", onClick = onSpecies)
+            FactLine(PixelIcon.LIGHT, "${s.sunIcons}  ${s.gritIcons}  ${s.habitat.label}", onClick = onSpecies)
         }
     }
 }
@@ -890,7 +891,7 @@ private fun PostFacts(e: DexEntry, onPrice: (() -> Unit)?, onSpecies: () -> Unit
 /** One fact: a small icon and its words; [link] shows it in green when it opens something. */
 @Composable
 private fun FactLine(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: PixelIcon,
     text: String,
     modifier: Modifier = Modifier,
     link: Boolean = false,
@@ -903,9 +904,9 @@ private fun FactLine(
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .heightIn(min = 32.dp),
     ) {
-        Glyph(icon, tint = Fresh.Ink, size = 20.dp)
+        PixelGlyph(icon, size = 20.dp)
         Spacer(Modifier.width(10.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = if (link) Fresh.GreenDeep else Fresh.Ink)
+        PixelText(text, style = MaterialTheme.typography.bodyMedium, color = if (link) Fresh.GreenDeep else Fresh.Ink)
     }
 }
 
@@ -1042,7 +1043,7 @@ fun DexEditScreen(
                             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp)
                                 .clip(CircleShape).background(Fresh.Page).padding(horizontal = 12.dp, vertical = 6.dp),
                         ) {
-                            Glyph(Glyphs.AddPhoto, size = 16.dp)
+                            PixelGlyph(PixelIcon.ADD_PHOTO, size = 16.dp)
                             Spacer(Modifier.width(6.dp))
                             Text("Add a photo", style = Small, color = Fresh.Ink)
                         }
@@ -1196,14 +1197,9 @@ private fun StarButton(starred: Boolean, onClick: () -> Unit, modifier: Modifier
             .semantics { contentDescription = if (starred) "Starred" else "Not starred" },
         contentAlignment = Alignment.Center,
     ) {
-        Glyph(
-            if (starred) Glyphs.Star else Glyphs.StarOutline,
+        PixelGlyph(
+            if (starred) PixelIcon.STAR else PixelIcon.STAR_OUTLINE,
             size = if (onPage) 28.dp else 22.dp,
-            tint = when {
-                starred -> Fresh.Ink
-                onPage -> Fresh.InkSoft
-                else -> Color.White
-            },
         )
     }
 }

@@ -1,7 +1,7 @@
 package dev.zakyymuh.timebox.ui.history
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,7 +58,7 @@ fun HistoryScreen(viewModel: HistoryViewModel, onBack: () -> Unit) {
     Scaffold(
         containerColor = Fresh.Page,
         floatingActionButtonPosition = FabPosition.Center,
-        floatingActionButton = { AddButton("Add an event") { adding = true } },
+        floatingActionButton = { AddButton("Add an event", { PixelGlyph(PixelIcon.ADD) }) { adding = true } },
     ) { insets ->
         Column(Modifier.padding(insets).fillMaxSize().padding(horizontal = 20.dp)) {
             TopBar(title = "History", onBack = onBack)
@@ -66,7 +66,7 @@ fun HistoryScreen(viewModel: HistoryViewModel, onBack: () -> Unit) {
                 value = text,
                 onValueChange = { text = it; viewModel.search(it) },
                 placeholder = { Text("Search a plant or event", color = Fresh.InkSoft) },
-                leadingIcon = { Glyph(Glyphs.Search, tint = Fresh.Ink) },
+                leadingIcon = { PixelGlyph(PixelIcon.SEARCH) },
                 singleLine = true,
                 shape = RoundedCornerShape(20.dp),
                 colors = softFieldColors(),
@@ -137,13 +137,13 @@ private fun AddEventDialog(today: LocalDate, onAdd: (String, LocalDate) -> Unit,
 @Composable
 private fun EventRow(event: HistoryEvent, showDate: Boolean) {
     val icon = when (event.kind) {
-        HistoryKind.Watered -> Glyphs.Water
-        HistoryKind.Joined -> Glyphs.Plant
-        HistoryKind.Note -> Glyphs.Note
+        HistoryKind.Watered -> PixelIcon.WATER
+        HistoryKind.Joined -> PixelIcon.COLLECTION
+        HistoryKind.Note -> PixelIcon.NOTE
     }
     SoftCard(corner = 18.dp, modifier = Modifier.padding(bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Glyph(icon, tint = Fresh.Ink)
+            PixelGlyph(icon)
             Spacer(Modifier.width(12.dp))
             Text(
                 event.text,

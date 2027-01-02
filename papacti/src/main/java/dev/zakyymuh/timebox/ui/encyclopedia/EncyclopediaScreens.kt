@@ -1,7 +1,7 @@
 package dev.zakyymuh.timebox.ui.encyclopedia
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -66,7 +66,7 @@ private fun EntryCards(entries: List<PlantInfo>, onOpen: (String) -> Unit) {
                         )
                     }
                     Spacer(Modifier.width(12.dp))
-                    Glyph(Glyphs.Forward, tint = Fresh.Ink)
+                    PixelGlyph(PixelIcon.FORWARD)
                 }
             }
         }
@@ -91,8 +91,8 @@ fun EntryScreen(id: String, onBack: () -> Unit) {
             modifier = Modifier.padding(top = 14.dp),
         )
 
-        CareCard(Glyphs.Light, "Sun", entry.sun)
-        CareCard(Glyphs.Water, "Water", entry.water)
+        CareCard(PixelIcon.LIGHT, "Sun", entry.sun)
+        CareCard(PixelIcon.WATER, "Water", entry.water)
 
         if (entry.tips.isNotEmpty()) {
             SectionTitle("Care tips")
@@ -120,10 +120,10 @@ fun EntryScreen(id: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun CareCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, text: String) {
+private fun CareCard(icon: PixelIcon, title: String, text: String) {
     SoftCard(color = Fresh.Pastel, corner = 20.dp, modifier = Modifier.padding(top = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Glyph(icon, tint = Fresh.Ink, size = 20.dp)
+            PixelGlyph(icon, size = 20.dp)
             Spacer(Modifier.width(8.dp))
             Text(title, style = MaterialTheme.typography.titleMedium, color = Fresh.GreenDeep)
         }

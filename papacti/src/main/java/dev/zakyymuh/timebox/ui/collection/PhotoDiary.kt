@@ -1,11 +1,10 @@
 package dev.zakyymuh.timebox.ui.collection
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import dev.zakyymuh.timebox.ui.icons.IconButtonRound
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,9 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.graphicsLayer
@@ -126,7 +123,7 @@ fun PhotoDiary(
                         ) {
                             DropdownMenuItem(
                                 text = { Text("Make default") },
-                                leadingIcon = { Glyph(Glyphs.Star, size = 20.dp) },
+                                leadingIcon = { PixelGlyph(PixelIcon.STAR, size = 20.dp) },
                                 onClick = {
                                     menuFor = null
                                     onMakeDefault?.invoke(shot)
@@ -148,7 +145,7 @@ fun PhotoDiary(
             }
             if (onAdd != null) {
                 IconButtonRound(
-                    Glyphs.AddPhoto,
+                    PixelIcon.ADD_PHOTO,
                     onClick = onAdd,
                     container = Fresh.Page,
                     description = "Add a photo",
@@ -262,7 +259,7 @@ fun PhotoNoteDialog(
                 )
                 onMakeDefault?.let {
                     TextButton(onClick = it, modifier = Modifier.padding(top = 10.dp)) {
-                        Glyph(Glyphs.Star, tint = Fresh.Ink, size = 18.dp)
+                        PixelGlyph(PixelIcon.STAR, size = 18.dp)
                         androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 8.dp))
                         Text("Make default picture", color = Fresh.GreenDeep)
                     }
@@ -282,7 +279,6 @@ fun PhotoNoteDialog(
 /** A pastel circle with the share mark: three dots joined by two lines. */
 @Composable
 private fun ShareButton(onClick: () -> Unit) {
-    val ink = Fresh.GreenDeep
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -292,15 +288,6 @@ private fun ShareButton(onClick: () -> Unit) {
             .clickable(onClickLabel = "Share this photo", onClick = onClick)
             .semantics { contentDescription = "Share this photo" },
     ) {
-        Canvas(Modifier.size(22.dp)) {
-            val dot = size.minDimension * 0.15f
-            val top = Offset(size.width * 0.78f, size.height * 0.2f)
-            val mid = Offset(size.width * 0.22f, size.height * 0.5f)
-            val bottom = Offset(size.width * 0.78f, size.height * 0.8f)
-            val line = size.minDimension * 0.09f
-            drawLine(ink, mid, top, strokeWidth = line, cap = StrokeCap.Round)
-            drawLine(ink, mid, bottom, strokeWidth = line, cap = StrokeCap.Round)
-            listOf(top, mid, bottom).forEach { drawCircle(ink, radius = dot, center = it) }
-        }
+        PixelGlyph(PixelIcon.SHARE, size = 26.dp)
     }
 }

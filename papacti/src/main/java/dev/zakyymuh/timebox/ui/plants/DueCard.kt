@@ -1,7 +1,7 @@
 package dev.zakyymuh.timebox.ui.plants
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -194,7 +194,7 @@ internal fun DueCard(
                 .clickable(enabled = !watered, onClick = onWater)
                 .semantics { contentDescription = if (watered) "Watered" else "I watered ${row.plant.name}" },
         ) {
-            Glyph(if (t > 0.5f) Glyphs.Check else Glyphs.Water, tint = Color.White, size = 32.dp)
+            PixelGlyph(if (t > 0.5f) PixelIcon.CHECK else PixelIcon.WATER, size = 32.dp)
         }
         Text(
             if (watered) "Watered" else "I watered it",
@@ -244,7 +244,7 @@ internal fun MoistDialog(row: PlantRow, today: LocalDate, onSet: (Int) -> Unit, 
                         .clickable(onClick = onDismiss)
                         .semantics { contentDescription = "Close" },
                 ) {
-                    Glyph(Glyphs.Close, tint = Fresh.Ink)
+                    PixelGlyph(PixelIcon.CLOSE)
                 }
             }
             Text("Still moist", style = MaterialTheme.typography.headlineSmall, color = Fresh.Ink)

@@ -38,6 +38,14 @@ val LocalBackGlyph = staticCompositionLocalOf<@Composable (Color) -> Unit> {
     { color -> Text(text = "‹", style = MaterialTheme.typography.titleMedium, color = color) }
 }
 
+/**
+ * How the shared screens draw a small symbol ("×", "☀️"). Daily and Motor show it as text; an
+ * app with an icon set provides its own drawing.
+ */
+val LocalSymbol = staticCompositionLocalOf<@Composable (String) -> Unit> {
+    { symbol -> Text(text = symbol, style = MaterialTheme.typography.titleMedium, color = Fresh.Ink) }
+}
+
 /** A round button carrying one glyph — the reference's ▶ style. */
 @Composable
 fun RoundButton(

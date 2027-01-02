@@ -1,7 +1,7 @@
 package dev.zakyymuh.timebox.ui.soil
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -71,7 +71,7 @@ fun SoilWaterCard(status: SampleStatus, onClick: (() -> Unit)?, modifier: Modifi
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(68.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.9f)),
             ) {
-                Glyph(Glyphs.Test, tint = Ink, size = 32.dp)
+                PixelGlyph(PixelIcon.TEST, size = 32.dp)
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
@@ -91,7 +91,7 @@ fun SoilWaterCard(status: SampleStatus, onClick: (() -> Unit)?, modifier: Modifi
             }
             if (onClick != null) {
                 Spacer(Modifier.width(8.dp))
-                Glyph(Glyphs.Forward, tint = Ink.copy(alpha = 0.6f))
+                PixelGlyph(PixelIcon.FORWARD)
             }
         }
     }

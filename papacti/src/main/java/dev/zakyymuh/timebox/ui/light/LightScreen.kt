@@ -1,7 +1,7 @@
 package dev.zakyymuh.timebox.ui.light
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import dev.zakyymuh.timebox.ui.icons.IconButtonRound
 import android.content.Context
 import android.hardware.Sensor
@@ -111,7 +111,7 @@ fun LightScreen(
                     shape = CircleShape,
                     modifier = Modifier.semantics { contentDescription = "Save the light right now" },
                 ) {
-                    Glyph(Glyphs.Light, tint = Fresh.Page, size = 36.dp)
+                    PixelGlyph(PixelIcon.LIGHT, size = 36.dp)
                 }
             }
         },
@@ -121,10 +121,10 @@ fun LightScreen(
         ) {
             TopBar(title = "Light check", onBack = onBack) {
                 if (readings.isNotEmpty()) {
-                    IconButtonRound(Glyphs.Reset, onClick = { askClear = true }, size = 40.dp, description = "Clear saved light")
+                    IconButtonRound(PixelIcon.RESET, onClick = { askClear = true }, size = 40.dp, description = "Clear saved light")
                     Spacer(Modifier.width(8.dp))
                 }
-                IconButtonRound(Glyphs.Help, onClick = { showInfo = true }, size = 40.dp, description = "What the numbers mean")
+                IconButtonRound(PixelIcon.HELP, onClick = { showInfo = true }, size = 40.dp, description = "What the numbers mean")
             }
             if (sensor == null) {
                 Text(

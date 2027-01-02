@@ -1,7 +1,7 @@
 package dev.zakyymuh.timebox.ui.plants
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import dev.zakyymuh.timebox.ui.icons.IconButtonRound
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -138,7 +138,7 @@ fun PlantsScreen(
         containerColor = Fresh.Page,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButtonPosition = FabPosition.Center,
-        floatingActionButton = { if (!selecting) AddButton("Add a plant", onAdd) },
+        floatingActionButton = { if (!selecting) AddButton("Add a plant", { PixelGlyph(PixelIcon.ADD) }, onAdd) },
     ) { insets ->
         Column(
             modifier = Modifier
@@ -155,9 +155,9 @@ fun PlantsScreen(
                 return@Column
             }
             TopBar(title = "Plants", onBack = onBack) {
-                IconButtonRound(Glyphs.Dictionary, onClick = onEncyclopedia, description = "Dictionary")
+                IconButtonRound(PixelIcon.DICTIONARY, onClick = onEncyclopedia, description = "Dictionary")
                 Spacer(Modifier.width(8.dp))
-                IconButtonRound(Glyphs.Calendar, onClick = onCalendar, description = "Calendar")
+                IconButtonRound(PixelIcon.CALENDAR, onClick = onCalendar, description = "Calendar")
             }
             LocationFilter(place, onPick = viewModel::setPlace, modifier = Modifier.padding(bottom = 12.dp))
 
@@ -253,7 +253,7 @@ private fun PickLine(plant: Plant, picked: Boolean, onClick: () -> Unit) {
             LocationIcon(plant.location)
             if (picked) {
                 Spacer(Modifier.width(10.dp))
-                Glyph(Glyphs.Check, tint = Fresh.Ink, description = "Picked")
+                PixelGlyph(PixelIcon.CHECK, description = "Picked")
             }
         }
     }
@@ -437,5 +437,5 @@ private fun PlantLine(row: PlantRow, act: Actions) {
 
 @Composable
 private fun WaterEarly(row: PlantRow, onWater: (Long) -> Unit) {
-    IconButtonRound(Glyphs.Water, onClick = { onWater(row.plant.id) }, container = Fresh.Page, tint = Fresh.Ink, description = "Watered ${row.plant.name} early")
+    IconButtonRound(PixelIcon.WATER, onClick = { onWater(row.plant.id) }, container = Fresh.Page, description = "Watered ${row.plant.name} early")
 }

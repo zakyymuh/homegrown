@@ -1,7 +1,8 @@
 package dev.zakyymuh.timebox.ui.dictionary
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
+import dev.zakyymuh.timebox.ui.icons.PixelText
 import dev.zakyymuh.timebox.ui.icons.IconButtonRound
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -68,7 +69,7 @@ fun DictionaryScreen(
 
     Page {
         TopBar(title = "Dictionary", onBack = onBack) {
-            IconButtonRound(Glyphs.Help, onClick = { info = true }, size = 40.dp, description = "What the icons mean")
+            IconButtonRound(PixelIcon.HELP, onClick = { info = true }, size = 40.dp, description = "What the icons mean")
         }
         val all = rows ?: return@Page
         SectionTitle("Your species, ${all.size}", Modifier.padding(top = 0.dp))
@@ -104,7 +105,7 @@ private fun SpeciesCard(row: DictionaryRow, onClick: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(row.name, style = MaterialTheme.typography.titleMedium, color = Fresh.Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(
+                PixelText(
                     row.species?.careLine ?: "Not in papacti yet",
                     style = Label,
                     color = if (row.species != null) Fresh.GreenDeep else Fresh.InkSoft,
@@ -115,7 +116,7 @@ private fun SpeciesCard(row: DictionaryRow, onClick: () -> Unit) {
                 }
             }
             Spacer(Modifier.width(12.dp))
-            Glyph(Glyphs.Forward, tint = Fresh.Ink)
+            PixelGlyph(PixelIcon.FORWARD)
         }
     }
 }
@@ -130,7 +131,7 @@ private fun EntryCards(entries: List<PlantInfo>, onOpen: (String) -> Unit) {
                     Text(entry.summary, style = MaterialTheme.typography.bodyMedium, color = Fresh.InkSoft, modifier = Modifier.padding(top = 4.dp))
                 }
                 Spacer(Modifier.width(12.dp))
-                Glyph(Glyphs.Forward, tint = Fresh.Ink)
+                PixelGlyph(PixelIcon.FORWARD)
             }
         }
     }
@@ -150,7 +151,7 @@ fun SpeciesScreen(
 
     Page {
         TopBar(title = "Species", onBack = onBack) {
-            IconButtonRound(Glyphs.Help, onClick = { info = true }, size = 40.dp, description = "What the icons mean")
+            IconButtonRound(PixelIcon.HELP, onClick = { info = true }, size = 40.dp, description = "What the icons mean")
         }
         if (!state.loaded) return@Page
         val row = state.row
@@ -174,10 +175,10 @@ fun SpeciesScreen(
             }
         } else {
             Text(s.note, style = MaterialTheme.typography.bodyLarge, color = Fresh.Ink, modifier = Modifier.padding(top = 14.dp))
-            CareCard(Glyphs.Light, "Sun  ${s.sunIcons}", Care.sun(s.sun))
-            CareCard(Glyphs.Soil, "Soil, ${s.mineral}% mineral  ${s.gritIcons}", "${s.mix}.\n${Care.grit(s.grit)}")
-            CareCard(Glyphs.Habitat, s.habitat.label, s.habitat.about)
-            CareCard(Glyphs.Water, "${s.humidity.label} humidity", humidityAbout(s.humidity))
+            CareCard(PixelIcon.LIGHT, "Sun  ${s.sunIcons}", Care.sun(s.sun))
+            CareCard(PixelIcon.SOIL, "Soil, ${s.mineral}% mineral  ${s.gritIcons}", "${s.mix}.\n${Care.grit(s.grit)}")
+            CareCard(PixelIcon.HABITAT, s.habitat.label, s.habitat.about)
+            CareCard(PixelIcon.WATER, "${s.humidity.label} humidity", humidityAbout(s.humidity))
             if (s.genusLevel) {
                 Text(
                     "Care for the ${s.genus} family as a whole; a named species may differ a little.",
@@ -193,7 +194,7 @@ fun SpeciesScreen(
         linkedEntry(row)?.let { entry ->
             SoftCard(color = Fresh.Pastel, corner = 20.dp, onClick = { onOpenEntry(entry.id) }, modifier = Modifier.padding(top = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Glyph(Glyphs.Dictionary, tint = Fresh.Ink)
+                    PixelGlyph(PixelIcon.DICTIONARY)
                     Spacer(Modifier.width(10.dp))
                     Text("Read about ${entry.name}", style = MaterialTheme.typography.titleMedium, color = Fresh.GreenDeep)
                 }
@@ -211,12 +212,12 @@ private fun humidityAbout(h: Humidity): String = when (h) {
 }
 
 @Composable
-private fun CareCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, text: String) {
+private fun CareCard(icon: PixelIcon, title: String, text: String) {
     SoftCard(color = Fresh.Pastel, corner = 20.dp, modifier = Modifier.padding(top = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Glyph(icon, tint = Fresh.Ink, size = 20.dp)
+            PixelGlyph(icon, size = 20.dp)
             Spacer(Modifier.width(8.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, color = Fresh.GreenDeep)
+            PixelText(title, style = MaterialTheme.typography.titleMedium, color = Fresh.GreenDeep)
         }
         Text(text, style = MaterialTheme.typography.bodyMedium, color = Fresh.GreenDeep, modifier = Modifier.padding(top = 6.dp))
     }
@@ -253,7 +254,7 @@ private fun InfoHeading(text: String) {
 @Composable
 private fun InfoLine(lead: String, text: String) {
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-        Text(lead, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = Fresh.Ink)
+        PixelText(lead, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = Fresh.Ink)
         Text(text, style = MaterialTheme.typography.bodyMedium, color = Fresh.InkSoft)
     }
 }

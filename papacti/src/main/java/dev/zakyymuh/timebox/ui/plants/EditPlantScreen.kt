@@ -1,5 +1,7 @@
 package dev.zakyymuh.timebox.ui.plants
 
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -204,7 +206,7 @@ private fun ColourRow(selected: PlantColour, onPick: (PlantColour) -> Unit) {
 
 /** A chip; [icon] sits before the label. */
 @Composable
-internal fun Choice(label: String, selected: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
+internal fun Choice(label: String, selected: Boolean, icon: PixelIcon? = null, onClick: () -> Unit) {
     val ink = if (selected) Fresh.GreenDeep else Fresh.Ink
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -215,7 +217,7 @@ internal fun Choice(label: String, selected: Boolean, icon: androidx.compose.ui.
             .padding(start = if (icon != null) 14.dp else 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
     ) {
         if (icon != null) {
-            dev.zakyymuh.timebox.ui.icons.Glyph(icon, tint = ink, size = 18.dp)
+            PixelGlyph(icon, size = 18.dp)
             Spacer(Modifier.width(6.dp))
         }
         Text(text = label, style = MaterialTheme.typography.labelLarge, color = ink)

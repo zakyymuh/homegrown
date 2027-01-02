@@ -12,7 +12,7 @@ Papacti is the owner's private selling tool. Buyers never use it: they see image
 - **Menu**: "Water today" on top, then tiles for Watering schedule, Lighting, Soil water, Breeding and History. Those screens don't change. Settings is the gear in its header.
 - The Home feed goes: next watering, fact of the day and activity posts. Its rules stay in `:core` (`Feed`, `FunFacts`), unused by the app for now.
 - Registering is a **+** in Collection's header, opening the same photo-first form. From the wishlist it starts as a wish.
-- **8-bit icons**: 16×16, full colour, drawn as text in `core/icons/PixelIcon.kt` and painted by `PixelGlyph`. Used for the pages, the menu, Collection's + and Dictionary, and the sale types. Small controls (back, close, edit) keep the one-colour `Glyphs`.
+- **8-bit icons**: 16×16, flat colours with a dark outline and no shading, drawn as text in `core/icons/PixelIcon.kt` and painted by `PixelGlyph`. They are papacti's only icon set; the old `Glyphs` is gone. The notification icon stays one colour, which Android requires.
 
 ## Step 2: sale types and booking
 

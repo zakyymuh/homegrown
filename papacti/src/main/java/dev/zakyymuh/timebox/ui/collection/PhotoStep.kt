@@ -1,7 +1,7 @@
 package dev.zakyymuh.timebox.ui.collection
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import dev.zakyymuh.timebox.ui.icons.IconButtonRound
 import android.content.ActivityNotFoundException
 import android.net.Uri
@@ -107,7 +107,7 @@ fun PhotoStep(
       Box(Modifier.padding(insets).fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
-                IconButtonRound(Glyphs.Close, onClick = onClose, container = Fresh.Page, description = "Close")
+                IconButtonRound(PixelIcon.CLOSE, onClick = onClose, container = Fresh.Page, description = "Close")
                 Text(title, style = MaterialTheme.typography.titleLarge, color = Fresh.Ink, modifier = Modifier.weight(1f))
                 TextButton(onClick = onSkip) { Text("Skip", color = Fresh.InkSoft) }
                 TextButton(onClick = { chosen?.let(onNext) }, enabled = chosen != null && (frame.image != null || frame.failed)) {
@@ -132,7 +132,7 @@ fun PhotoStep(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             ) {
                 item(key = "camera") {
-                    Tile(Glyphs.Camera, "Camera") {
+                    Tile(PixelIcon.CAMERA, "Camera") {
                         val uri = ServiceLocator.photoStore(context).cameraUri()
                         shot = uri
                         try {
@@ -143,13 +143,13 @@ fun PhotoStep(
                     }
                 }
                 item(key = "picker") {
-                    Tile(Glyphs.Gallery, if (allowed) "More" else "Gallery") {
+                    Tile(PixelIcon.GALLERY, if (allowed) "More" else "Gallery") {
                         picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }
                 }
                 if (!allowed) {
                     item(key = "allow") {
-                        Tile(Glyphs.Unlock, "Show my photos") { ask.launch(gallery.permissions) }
+                        Tile(PixelIcon.UNLOCK, "Show my photos") { ask.launch(gallery.permissions) }
                     }
                 }
                 items(recent, key = { it.toString() }) { uri ->
@@ -185,18 +185,18 @@ private fun EmptyFrame() {
             .background(Fresh.Pastel)
             .border(3.dp, Fresh.Green.copy(alpha = pulse), RoundedCornerShape(28.dp)),
     ) {
-        Glyph(Glyphs.Camera, tint = Fresh.Ink, size = 64.dp)
+        PixelGlyph(PixelIcon.CAMERA, size = 64.dp)
     }
 }
 
 @Composable
-private fun Tile(glyph: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+private fun Tile(glyph: PixelIcon, label: String, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = Modifier.aspectRatio(1f).background(Fresh.Card).clickable(onClick = onClick),
     ) {
-        Glyph(glyph, tint = Fresh.Ink, size = 28.dp)
+        PixelGlyph(glyph, size = 28.dp)
         Text(label, style = Small, color = Fresh.InkSoft, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
     }
 }

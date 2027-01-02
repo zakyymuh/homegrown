@@ -1,6 +1,7 @@
 package dev.zakyymuh.timebox.ui.sales
 
-import androidx.compose.foundation.Canvas
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,10 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,12 +46,11 @@ fun PricePill(price: Long, modifier: Modifier = Modifier) {
 }
 
 /**
- * A 44dp white circle with a rose share mark and a light shadow, laid inside a for-sale
+ * A 44dp white circle with the share icon and a light shadow, laid inside a for-sale
  * photo's top-right corner. Shares the plant as a story; its tap never reaches the card under it.
  */
 @Composable
 fun StoryShareButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val rose = Fresh.Green
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -64,18 +61,6 @@ fun StoryShareButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .clickable(onClickLabel = "Share as a story", role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "Share as a story" },
     ) {
-        Canvas(Modifier.size(20.dp)) {
-            val line = size.minDimension * 0.1f
-            val dot = size.minDimension * 0.14f
-            val top = Offset(size.width * 0.76f, size.height * 0.2f)
-            val mid = Offset(size.width * 0.24f, size.height * 0.5f)
-            val bottom = Offset(size.width * 0.76f, size.height * 0.8f)
-            drawLine(rose, mid, top, strokeWidth = line, cap = StrokeCap.Round)
-            drawLine(rose, mid, bottom, strokeWidth = line, cap = StrokeCap.Round)
-            listOf(top, mid, bottom).forEach {
-                drawCircle(Color.White, radius = dot, center = it)
-                drawCircle(rose, radius = dot, center = it, style = Stroke(width = line))
-            }
-        }
+        PixelGlyph(PixelIcon.SHARE, size = 24.dp)
     }
 }

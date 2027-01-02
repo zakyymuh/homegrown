@@ -1,6 +1,6 @@
 package dev.zakyymuh.timebox.ui.soil
 
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
 import dev.zakyymuh.timebox.ui.icons.IconButtonRound
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -105,7 +105,7 @@ fun AirSpaceScreen(viewModel: AirSpaceViewModel, onBack: () -> Unit, onHistory: 
             Modifier.padding(insets).padding(horizontal = 20.dp).fillMaxSize().verticalScroll(rememberScrollState()),
         ) {
             TopBar(title = "Soil air space", onBack = onBack) {
-                IconButtonRound(Glyphs.Checks, onClick = onHistory, description = "Check history")
+                IconButtonRound(PixelIcon.CHECKS, onClick = onHistory, description = "Check history")
             }
             status?.let { SoilWaterCard(it, onClick = null) }
 

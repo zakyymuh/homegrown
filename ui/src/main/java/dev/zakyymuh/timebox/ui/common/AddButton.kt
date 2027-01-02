@@ -21,7 +21,11 @@ val AddButtonClearance = 104.dp
  * floatingActionButton with FabPosition.Center.
  */
 @Composable
-fun AddButton(label: String, onClick: () -> Unit) {
+fun AddButton(label: String, onClick: () -> Unit) = AddButton(label, { Text("+", style = MaterialTheme.typography.labelLarge) }, onClick)
+
+/** The same with its own [icon] in place of the "+". */
+@Composable
+fun AddButton(label: String, icon: @Composable () -> Unit, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         shape = CircleShape,
@@ -29,6 +33,7 @@ fun AddButton(label: String, onClick: () -> Unit) {
         contentPadding = PaddingValues(horizontal = 24.dp),
         modifier = Modifier.height(56.dp),
     ) {
-        Text("+  $label", style = MaterialTheme.typography.labelLarge)
+        icon()
+        Text("  $label", style = MaterialTheme.typography.labelLarge)
     }
 }

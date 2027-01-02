@@ -75,7 +75,7 @@ fun SettingsScreen(onClose: () -> Unit) {
         ) {
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Settings", style = MaterialTheme.typography.headlineLarge, color = Fresh.Ink, modifier = Modifier.weight(1f))
-                RoundButton(glyph = "×", onClick = onClose, size = 40.dp, description = "Close")
+                RoundButton(onClick = onClose, size = 40.dp, description = "Close") { LocalSymbol.current("×") }
             }
 
             Section("Account")
@@ -106,13 +106,12 @@ fun SettingsScreen(onClose: () -> Unit) {
                             .padding(vertical = 12.dp),
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
+                            LocalSymbol.current(
                                 when (mode) {
                                     Appearance.System -> "📱"
                                     Appearance.Light -> "☀️"
                                     Appearance.Dark -> "🌙"
                                 },
-                                style = MaterialTheme.typography.titleMedium,
                             )
                             Text(
                                 mode.label,
@@ -158,7 +157,7 @@ private fun SoonRow(icon: String, title: String, line: String) {
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(40.dp).clip(CircleShape).background(Fresh.Page).alpha(0.6f),
         ) {
-            Text(icon, style = MaterialTheme.typography.titleMedium, color = Fresh.Ink)
+            LocalSymbol.current(icon)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).alpha(0.6f)) {

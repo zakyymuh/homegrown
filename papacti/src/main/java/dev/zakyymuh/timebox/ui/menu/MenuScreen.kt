@@ -1,5 +1,8 @@
 package dev.zakyymuh.timebox.ui.menu
 
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
+import dev.zakyymuh.timebox.ui.icons.pixel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,14 +34,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zakyymuh.timebox.core.feed.WaterToday
-import dev.zakyymuh.timebox.core.icons.PixelIcon
 import dev.zakyymuh.timebox.core.plants.Plant
 import dev.zakyymuh.timebox.ui.common.RoundButton
 import dev.zakyymuh.timebox.ui.common.SettingsScreen
 import dev.zakyymuh.timebox.ui.common.SoftCard
 import dev.zakyymuh.timebox.ui.common.TopBar
-import dev.zakyymuh.timebox.ui.icons.PixelGlyph
-import dev.zakyymuh.timebox.ui.icons.pixel
 import dev.zakyymuh.timebox.ui.pages.PillBarClearance
 import dev.zakyymuh.timebox.ui.plants.toColor
 import dev.zakyymuh.timebox.ui.theme.Fresh

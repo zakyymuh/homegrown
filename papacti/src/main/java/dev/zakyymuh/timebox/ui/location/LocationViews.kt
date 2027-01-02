@@ -1,5 +1,8 @@
 package dev.zakyymuh.timebox.ui.location
 
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
+import dev.zakyymuh.timebox.ui.icons.pixel
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,10 +18,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
 import dev.zakyymuh.timebox.ui.icons.IconButtonRound
-import dev.zakyymuh.timebox.ui.icons.vector
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,7 +64,7 @@ fun LocationFilter(selected: Location?, onPick: (Location?) -> Unit, modifier: M
         modifier = modifier.horizontalScroll(rememberScrollState()),
     ) {
         Choice("All", selected = selected == null) { onPick(null) }
-        Location.entries.forEach { place -> Choice(place.named, selected = selected == place, icon = place.vector) { onPick(place) } }
+        Location.entries.forEach { place -> Choice(place.named, selected = selected == place, icon = place.pixel) { onPick(place) } }
     }
 }
 
@@ -72,7 +72,7 @@ fun LocationFilter(selected: Location?, onPick: (Location?) -> Unit, modifier: M
 @Composable
 fun LocationIcon(location: Location?, modifier: Modifier = Modifier) {
     if (location == null) return
-    Glyph(location.vector, modifier, tint = Fresh.Ink, size = 16.dp, description = location.label)
+    PixelGlyph(location.pixel, modifier, size = 16.dp, description = location.label)
 }
 
 /**
@@ -85,7 +85,7 @@ fun SelectionBar(count: Int, onClose: () -> Unit, onMove: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 16.dp),
     ) {
-        IconButtonRound(Glyphs.Close, onClick = onClose, description = "Stop selecting")
+        IconButtonRound(PixelIcon.CLOSE, onClick = onClose, description = "Stop selecting")
         Spacer(Modifier.width(14.dp))
         Text(
             "$count selected",
@@ -130,7 +130,7 @@ fun MoveDialog(
             Column {
                 if (choices.size > 1) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        choices.forEach { place -> Choice(place.named, selected = to == place, icon = place.vector) { to = place } }
+                        choices.forEach { place -> Choice(place.named, selected = to == place, icon = place.pixel) { to = place } }
                     }
                     Spacer(Modifier.height(12.dp))
                 }
@@ -164,7 +164,7 @@ fun LocationRow(location: Location, onMove: (() -> Unit)?, modifier: Modifier = 
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.clip(CircleShape).background(Fresh.Card).padding(horizontal = 12.dp, vertical = 6.dp),
         ) {
-            Glyph(location.vector, size = 16.dp)
+            PixelGlyph(location.pixel, size = 16.dp)
             Spacer(Modifier.width(6.dp))
             Text(location.named, style = Small, color = Fresh.Ink)
         }
@@ -227,6 +227,6 @@ fun MovesSection(name: String, moves: List<Move>, onDelete: ((Move) -> Unit)?, m
 @Composable
 fun LocationPicker(selected: Location, onPick: (Location) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Location.entries.forEach { place -> Choice(place.named, selected = selected == place, icon = place.vector) { onPick(place) } }
+        Location.entries.forEach { place -> Choice(place.named, selected = selected == place, icon = place.pixel) { onPick(place) } }
     }
 }

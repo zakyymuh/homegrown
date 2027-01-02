@@ -1,12 +1,12 @@
 package dev.zakyymuh.timebox.ui.collection
 
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.mutableStateOf
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -137,7 +137,7 @@ fun ChildrenStack(plants: List<DexEntry>, onOpenPlant: (Long) -> Unit, modifier:
                 Text("+${plants.size - 3}", style = Small, color = Fresh.InkSoft, modifier = Modifier.padding(start = 8.dp))
             }
             Spacer(Modifier.weight(1f))
-            Glyph(if (open) Glyphs.Collapse else Glyphs.Expand, tint = Fresh.Ink)
+            PixelGlyph(if (open) PixelIcon.COLLAPSE else PixelIcon.EXPAND)
         }
         if (open) {
             plants.forEach { p ->

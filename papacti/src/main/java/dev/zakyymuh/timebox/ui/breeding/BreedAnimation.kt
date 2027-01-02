@@ -1,7 +1,7 @@
 package dev.zakyymuh.timebox.ui.breeding
 
-import dev.zakyymuh.timebox.ui.icons.Glyph
-import dev.zakyymuh.timebox.ui.icons.Glyphs
+import dev.zakyymuh.timebox.core.icons.PixelIcon
+import dev.zakyymuh.timebox.ui.icons.PixelGlyph
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -91,9 +91,8 @@ fun BreedAnimation(onDone: () -> Unit) {
         }
 
         if (spin.value >= 1f) {
-            Glyph(
-                Glyphs.Breed,
-                tint = Fresh.Ink,
+            PixelGlyph(
+                PixelIcon.BREEDING,
                 size = 88.dp,
                 modifier = Modifier
                     .graphicsLayer {
@@ -114,7 +113,7 @@ fun BreedAnimation(onDone: () -> Unit) {
                     .size(140.dp)
                     .background(SproutBlue, CircleShape),
             ) {
-                Glyph(Glyphs.Seedling, tint = Fresh.Ink, size = 72.dp)
+                PixelGlyph(PixelIcon.SEEDLING, size = 72.dp)
             }
             Text(
                 "A new cross!",
